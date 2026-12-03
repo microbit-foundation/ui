@@ -79,6 +79,9 @@ export const Dismissal: Story = {
         >
           Add with id
         </Button>
+        <Button variant="secondary" onPress={() => toast.close("unique")}>
+          Close with id
+        </Button>
         <Button variant="secondary" onPress={() => toast.closeAll()}>
           Close all
         </Button>
