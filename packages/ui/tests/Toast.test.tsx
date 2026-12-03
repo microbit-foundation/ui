@@ -197,6 +197,26 @@ it("an id is free again after it times out", () => {
   expect(screen.getByText("Second")).toBeDefined();
 });
 
+it("close dismisses only the toast with that id, even out of sight", () => {
+  vi.useFakeTimers();
+  renderProvider();
+  act(() => toast({ id: "c", title: "Closed", persistent: true }));
+  act(() => toast({ id: "k", title: "Kept", persistent: true }));
+  pushOutOfSight();
+  act(() => toast.close("c"));
+  expect(toast.isActive("c")).toBe(false);
+  expireFillers();
+  expect(screen.queryByText("Closed")).toBeNull();
+  expect(screen.getByText("Kept")).toBeDefined();
+});
+
+it("close ignores an id with no toast", () => {
+  renderProvider();
+  act(() => toast({ title: "Other" }));
+  act(() => toast.close("missing"));
+  expect(screen.getByText("Other")).toBeDefined();
+});
+
 it("an id is free again after closeAll", () => {
   renderProvider();
   act(() => toast({ id: "r", title: "First", persistent: true }));

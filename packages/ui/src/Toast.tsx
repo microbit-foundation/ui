@@ -210,6 +210,8 @@ export interface ToastFn {
    * restarts any timeout, and takes its place at the front of the queue.
    */
   update(id: string, options: ToastOptions): void;
+  /** Dismiss the toast with this id, if it is queued. */
+  close(id: string): void;
   /** Dismiss every toast, queued as well as displayed. */
   closeAll(): void;
 }
@@ -259,11 +261,14 @@ export const useToast = (): ToastFn =>
         keysById.set(id, key);
       }
     };
-    const update = (id: string, options: ToastOptions) => {
+    const close = (id: string) => {
       const key = keysById.get(id);
       if (key !== undefined) {
         toastQueue.close(key);
       }
+    };
+    const update = (id: string, options: ToastOptions) => {
+      close(id);
       add({ ...options, id });
     };
     // clear() empties the whole queue, including the toasts held back by
@@ -274,5 +279,5 @@ export const useToast = (): ToastFn =>
       keysById.clear();
       toastQueue.clear();
     };
-    return Object.assign(add, { isActive, update, closeAll });
+    return Object.assign(add, { isActive, update, close, closeAll });
   }, []);
