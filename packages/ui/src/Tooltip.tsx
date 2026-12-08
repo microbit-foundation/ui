@@ -127,8 +127,6 @@ export const Tooltip = ({
     closeDelay={closeDelay}
     shouldCloseOnPress={shouldCloseOnPress}
   >
-    {/* The trigger: a ReactElement that TooltipTrigger needs directly. */}
-    {/* eslint-disable-next-line microbit/translation-safe-text */}
     {children}
     <RACTooltip
       triggerRef={triggerRef}

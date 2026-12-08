@@ -16,8 +16,8 @@
  * ReactNode prop, a formatted string) unless it is JSX, or a local constant
  * or function that evaluates to JSX. It reports:
  *
- * - such an expression, or non-whitespace literal text, beside other
- *   children;
+ * - such an expression, or non-whitespace literal text, after a sibling
+ *   that can be inserted or removed (an expression or a component element);
  * - such an expression rendered conditionally, even as the only child;
  * - a component that returns such an expression as its whole output, which
  *   moves the problem to every caller.
@@ -117,7 +117,7 @@ const rule = {
     schema: [],
     messages: {
       sibling:
-        "Text beside other children: wrap it in <TextWrap> so a page translator can't crash React.",
+        "Text after a sibling that can change: wrap it in <TextWrap> so a page translator can't crash React.",
       conditional:
         "Conditionally rendered text: wrap it in <TextWrap> inside the condition so a page translator can't crash React.",
       returned:
@@ -238,10 +238,27 @@ const rule = {
       );
     };
 
-    const checkChild = (child, siblings) => {
-      const hasSiblings = siblings.some(
-        (other) => other !== child && !isEmptyChild(other),
+    /**
+     * Whether a sibling can be inserted or removed after mount. Host
+     * elements and literal text stay put; expressions can come and go, and
+     * a component can change what it renders.
+     */
+    const canChange = (sibling) =>
+      !isEmptyChild(sibling) &&
+      sibling.type !== "JSXText" &&
+      !(
+        sibling.type === "JSXElement" &&
+        sibling.openingElement.name.type === "JSXIdentifier" &&
+        !isComponentName(sibling.openingElement.name.name)
       );
+
+    const checkChild = (child, siblings) => {
+      // React inserts a node before its next sibling, so only a sibling
+      // earlier than the text can use the text as a reference. A later one
+      // is appended or inserted before something else.
+      const hasSiblings = siblings
+        .slice(0, siblings.indexOf(child))
+        .some(canChange);
       if (child.type === "JSXText") {
         if (!isWhitespaceText(child) && hasSiblings) {
           context.report({ node: child, messageId: "sibling" });

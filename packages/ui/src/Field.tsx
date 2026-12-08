@@ -13,7 +13,6 @@ import {
 import { css, cx } from "styled-system/css";
 import { field, FieldVariantProps } from "styled-system/recipes";
 import { SystemStyleObject } from "styled-system/types";
-import { TextWrap } from "./TextWrap";
 
 /**
  * The helper/error chrome every labelled form field shares — TextField,
@@ -182,7 +181,7 @@ export const FieldLabel = ({
       cssProp ? css(cssProp) : undefined,
     )}
   >
-    <TextWrap>{children}</TextWrap>
+    {children}
     {isRequired ? <FieldRequiredIndicator /> : null}
   </RACLabel>
 );

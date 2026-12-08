@@ -9,7 +9,6 @@ import { FormattedMessage } from "react-intl";
 import { Icon } from "./Icon";
 import { Link } from "./Link";
 import { uiMessage } from "./messages";
-import { TextWrap } from "./TextWrap";
 import { VisuallyHidden } from "./VisuallyHidden";
 
 export type ExternalLinkProps = Omit<
@@ -32,11 +31,11 @@ export type ExternalLinkProps = Omit<
  */
 export const ExternalLink = ({ children, ...props }: ExternalLinkProps) => (
   <Link {...props} target="_blank" rel="noopener">
-    <TextWrap>{children}</TextWrap>
+    {children}
     <VisuallyHidden>
       {/* The comma separates the suffix in the accessible name: inline nodes
           concatenate without a space, and leading whitespace is trimmed. */}
-      <TextWrap>{", "}</TextWrap>
+      {", "}
       <FormattedMessage {...uiMessage("ui.new-tab-notice")} />
     </VisuallyHidden>
     <Icon as={RiExternalLinkLine} aria-hidden css={{ ms: 1 }} />

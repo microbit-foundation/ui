@@ -23,9 +23,9 @@ export interface TextWrapProps {
  * Translators such as Google Translate replace text nodes with their own
  * elements. React still holds the originals, so removing one, or inserting a
  * sibling before one, throws `NotFoundError` and crashes the app. Wrap
- * `children` and other ReactNode props that sit beside optional siblings, or
- * that are themselves rendered conditionally, so React removes and inserts
- * against this element instead.
+ * `children` and other ReactNode props that come after a sibling that can
+ * be inserted or removed, or that are themselves rendered conditionally, so
+ * React removes and inserts against this element instead.
  *
  * `display: contents` lays the children out as if unwrapped, e.g. as
  * separate flex items.

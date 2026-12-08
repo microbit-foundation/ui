@@ -324,7 +324,7 @@ const LanguageCard = ({
             fontSize="sm"
             color="gray.700"
           >
-            <TextWrap>{enName}</TextWrap>
+            {enName}
             {/* Visual pointer to the footnote; the accessible link is the
                 button's aria-describedby, so keep the star out of the name. */}
             {language.preview && <span aria-hidden="true">*</span>}

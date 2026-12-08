@@ -37,7 +37,6 @@ import {
 import { Icon } from "./Icon";
 import { uiMessage } from "./messages";
 import { SelectSlotProvider } from "./Select";
-import { TextWrap } from "./TextWrap";
 
 export interface ComboBoxProps<T extends object>
   extends Omit<RACComboBoxProps<T>, "className" | "children" | "style">,
@@ -227,7 +226,7 @@ const ComboBoxInner = <T extends object>(
             triggerCss ? css(triggerCss) : undefined,
           )}
         >
-          <TextWrap>{startContent}</TextWrap>
+          {startContent}
           <RACInput
             ref={ref}
             placeholder={placeholder}
