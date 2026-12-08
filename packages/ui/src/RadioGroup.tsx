@@ -59,7 +59,7 @@ export const RadioGroup = ({
                 {label}
               </FieldLabel>
             )}
-            <TextWrap>{content}</TextWrap>
+            <TextWrap as="div">{content}</TextWrap>
             <FieldSupport
               helperText={helperText}
               errorMessage={errorMessage}

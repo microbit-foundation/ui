@@ -76,7 +76,7 @@ export const UnexpectedErrorPage = ({
       </Text>
     )}
     {reference && <ErrorReference reference={reference} />}
-    <TextWrap>{children}</TextWrap>
+    <TextWrap as="div">{children}</TextWrap>
     <Box mt={2}>
       <Button variant="primary" onPress={onReload}>
         <FormattedMessage {...uiPatternsMessage("ui-patterns.reload-action")} />

@@ -9,6 +9,12 @@ import { css } from "styled-system/css";
 export interface TextWrapProps {
   children?: ReactNode;
   /**
+   * The element to render. `span` (the default) is valid anywhere text is;
+   * use `div` where the content is usually block-level, as a `span` may only
+   * contain phrasing content.
+   */
+  as?: "span" | "div";
+  /**
    * Replaces the default `display: contents` styling. Use it to restyle the
    * wrapper between states rather than swapping it for another element,
    * which would remove and recreate the text.
@@ -17,7 +23,7 @@ export interface TextWrapProps {
 }
 
 /**
- * A `<span>` around content that may be text, so page translators can't
+ * An element around content that may be text, so page translators can't
  * crash React.
  *
  * Translators such as Google Translate replace text nodes with their own
@@ -30,6 +36,12 @@ export interface TextWrapProps {
  * `display: contents` lays the children out as if unwrapped, e.g. as
  * separate flex items.
  */
-export const TextWrap = ({ children, className }: TextWrapProps) => (
-  <span className={className ?? css({ display: "contents" })}>{children}</span>
+export const TextWrap = ({
+  children,
+  as: Element = "span",
+  className,
+}: TextWrapProps) => (
+  <Element className={className ?? css({ display: "contents" })}>
+    {children}
+  </Element>
 );

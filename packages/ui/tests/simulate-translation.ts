@@ -3,6 +3,9 @@
  *
  * SPDX-License-Identifier: MIT
  */
+import { render } from "@testing-library/react";
+import { createElement, ReactElement } from "react";
+import { IntlProvider } from "react-intl";
 
 /**
  * Rewrite the text under `root` the way Google Translate does: each text
@@ -35,4 +38,25 @@ export const simulateTranslation = (root: Node = document.body): void => {
     outer.appendChild(inner);
     node.parentNode.replaceChild(outer, node);
   }
+};
+
+/**
+ * Render each state in turn, with the page translated after the first, as
+ * a user turning translation on and then using the app would. Throws if
+ * React crashes on the translated text.
+ *
+ * Use it for any component that renders `children` or a ReactNode prop after
+ * something that can be inserted or removed, passing states that toggle
+ * that something.
+ */
+export const renderTranslated = (...states: ReactElement[]) => {
+  const withIntl = (state: ReactElement) =>
+    createElement(IntlProvider, { locale: "en" }, state);
+  const [first, ...rest] = states;
+  const { rerender, container } = render(withIntl(first));
+  simulateTranslation(document.body);
+  for (const state of rest) {
+    rerender(withIntl(state));
+  }
+  return container;
 };

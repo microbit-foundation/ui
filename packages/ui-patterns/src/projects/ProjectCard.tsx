@@ -109,7 +109,7 @@ export const ProjectCard = ({
               onDuplicate={onDuplicate}
               onDelete={onDelete}
             />
-            <TextWrap>{children}</TextWrap>
+            <TextWrap as="div">{children}</TextWrap>
             <LinkOverlayButton
               onClick={handleOpen}
               css={{

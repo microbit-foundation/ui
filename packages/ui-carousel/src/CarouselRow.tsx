@@ -73,7 +73,7 @@ const CarouselRow = ({
             <Heading id={headingId} size="lg">
               {title}
             </Heading>
-            <TextWrap>{titleSuffix}</TextWrap>
+            <TextWrap as="div">{titleSuffix}</TextWrap>
           </HStack>
         )}
         <HStack gap={3}>{actions}</HStack>

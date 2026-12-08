@@ -173,7 +173,7 @@ export const Slider = ({
         onFocusChange={onThumbFocusChange}
         className={cx(slots.thumb, thumbCss ? css(thumbCss) : undefined)}
       />
-      <TextWrap>{children}</TextWrap>
+      <TextWrap as="div">{children}</TextWrap>
     </RACSlider>
   );
 };

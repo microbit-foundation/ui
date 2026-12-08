@@ -7,6 +7,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { IntlProvider } from "react-intl";
 import { afterEach, expect, it } from "vitest";
 import { SharedUIProvider, Slider } from "../src";
+import { renderTranslated } from "./simulate-translation";
 
 afterEach(cleanup);
 
@@ -37,4 +38,19 @@ it("positions the mark from the left in an LTR locale", () => {
 it("mirrors the mark's offset in an RTL locale", () => {
   renderSlider("ar");
   expect(markOffset()).toBe("70%");
+});
+
+it("survives a page translator while the mark toggles before children", () => {
+  const slider = (mark: boolean) => (
+    <Slider
+      aria-label="Threshold"
+      value={30}
+      onChange={() => undefined}
+      mark={mark ? <span>mark</span> : undefined}
+    >
+      max
+    </Slider>
+  );
+  const container = renderTranslated(slider(false), slider(true), slider(false));
+  expect(container.textContent).toContain("[max]");
 });
