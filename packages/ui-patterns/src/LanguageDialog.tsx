@@ -19,6 +19,7 @@ import {
   ModalHeader,
   Stack,
   Text,
+  TextWrap,
   TooltipButton,
   useToast,
   VStack,
@@ -323,7 +324,7 @@ const LanguageCard = ({
             fontSize="sm"
             color="gray.700"
           >
-            {enName}
+            <TextWrap>{enName}</TextWrap>
             {/* Visual pointer to the footnote; the accessible link is the
                 button's aria-describedby, so keep the star out of the name. */}
             {language.preview && <span aria-hidden="true">*</span>}
@@ -410,7 +411,7 @@ const SupportedListItem = ({
           ),
         )}
       />{" "}
-      {children}
+      <TextWrap>{children}</TextWrap>
     </ListItem>
   );
 };

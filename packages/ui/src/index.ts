@@ -40,6 +40,7 @@ export * from "./Svg";
 export * from "./Switch";
 export * from "./Text";
 export * from "./TextField";
+export * from "./TextWrap";
 export * from "./Heading";
 export * from "./Link";
 export * from "./ExternalLink";

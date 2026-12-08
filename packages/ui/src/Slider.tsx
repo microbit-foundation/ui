@@ -13,6 +13,7 @@ import {
 import { css, cx } from "styled-system/css";
 import { slider } from "styled-system/recipes";
 import { SystemStyleObject } from "styled-system/types";
+import { TextWrap } from "./TextWrap";
 
 export interface SliderProps {
   value: number;
@@ -172,7 +173,7 @@ export const Slider = ({
         onFocusChange={onThumbFocusChange}
         className={cx(slots.thumb, thumbCss ? css(thumbCss) : undefined)}
       />
-      {children}
+      <TextWrap>{children}</TextWrap>
     </RACSlider>
   );
 };

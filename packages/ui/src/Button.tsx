@@ -15,6 +15,9 @@ import { SystemStyleObject } from "styled-system/types";
 import { buttonIcon } from "./button-icon";
 import { uiMessage } from "./messages";
 import { Spinner } from "./Spinner";
+import { TextWrap } from "./TextWrap";
+
+const labelHidden = css({ opacity: 0 });
 
 // A 1em spinner centred over the hidden label. Out of flow, so the label alone
 // sets the button's size; the recipe's base `position: relative` is what it
@@ -82,17 +85,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) {
-    const label = (
-      <>
-        {startIcon ? (
-          <span className={buttonIcon({ side: "start" })}>{startIcon}</span>
-        ) : null}
-        {children}
-        {endIcon ? (
-          <span className={buttonIcon({ side: "end" })}>{endIcon}</span>
-        ) : null}
-      </>
-    );
     return (
       <RACButton
         ref={ref}
@@ -105,17 +97,22 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {...rest}
         isDisabled={isLoading || rest.isDisabled}
       >
-        {isLoading ? (
-          <>
-            <ButtonSpinner />
-            {/* Hidden with opacity, not removed: it keeps the button the size
-                it is when idle, so a row of buttons doesn't reflow. Still in
-                the accessibility tree, so the button keeps its name. */}
-            <span className={css({ opacity: 0 })}>{label}</span>
-          </>
-        ) : (
-          label
-        )}
+        {isLoading ? <ButtonSpinner /> : null}
+        {/* While loading the label is hidden with opacity, not removed: it
+            keeps the button the size it is when idle, so a row of buttons
+            doesn't reflow. Still in the accessibility tree, so the button
+            keeps its name. Only the class changes, never the structure, so
+            a page translator's rewrite of the text can't crash React (see
+            TextWrap). */}
+        <TextWrap className={isLoading ? labelHidden : undefined}>
+          {startIcon ? (
+            <span className={buttonIcon({ side: "start" })}>{startIcon}</span>
+          ) : null}
+          <TextWrap>{children}</TextWrap>
+          {endIcon ? (
+            <span className={buttonIcon({ side: "end" })}>{endIcon}</span>
+          ) : null}
+        </TextWrap>
       </RACButton>
     );
   },

@@ -11,6 +11,7 @@ import { breadcrumb } from "styled-system/recipes";
 import { SystemStyleObject } from "styled-system/types";
 import { Link } from "./Link";
 import { uiMessage } from "./messages";
+import { TextWrap } from "./TextWrap";
 
 // The separator is declared once on the Breadcrumb and rendered by every
 // item; the current-page flag hops from BreadcrumbItem to the BreadcrumbLink
@@ -76,7 +77,7 @@ export const BreadcrumbItem = ({
       className={cx(slots.item, cssProp ? css(cssProp) : undefined, className)}
     >
       <CurrentPageContext.Provider value={isCurrentPage}>
-        {children}
+        <TextWrap>{children}</TextWrap>
       </CurrentPageContext.Provider>
       <span
         data-separator
