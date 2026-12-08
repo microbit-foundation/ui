@@ -51,6 +51,10 @@ it("survives a page translator while the mark toggles before children", () => {
       max
     </Slider>
   );
-  const container = renderTranslated(slider(false), slider(true), slider(false));
+  const container = renderTranslated(
+    slider(false),
+    slider(true),
+    slider(false),
+  );
   expect(container.textContent).toContain("[max]");
 });
