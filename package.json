@@ -20,7 +20,7 @@
     "i18n:status": "microbit-i18n status"
   },
   "devDependencies": {
-    "@microbit/eslint-config": "^0.2.0",
+    "@microbit/eslint-config": "^0.3.0",
     "eslint": "^10.9.1",
     "eslint-plugin-storybook": "^10.5.10",
     "prettier": "3.3.2"
