@@ -242,12 +242,12 @@ export const Avatar = ({
           role: "img",
           "aria-label": iconLabel,
         })
+      ) : icon == null ? (
+        <GenericAvatarIcon role="img" aria-label={iconLabel} />
       ) : (
         // A non-element icon may be text. TextWrap's `display: contents`
         // keeps it a flex item, centred like the element icons above.
-        <TextWrap>
-          {icon ?? <GenericAvatarIcon role="img" aria-label={iconLabel} />}
-        </TextWrap>
+        <TextWrap>{icon}</TextWrap>
       )}
       <TextWrap>{children}</TextWrap>
     </span>

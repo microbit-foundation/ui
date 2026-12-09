@@ -19,7 +19,6 @@ import {
   ModalHeader,
   Stack,
   Text,
-  TextWrap,
   TooltipButton,
   useToast,
   VStack,
@@ -411,7 +410,7 @@ const SupportedListItem = ({
           ),
         )}
       />{" "}
-      <TextWrap>{children}</TextWrap>
+      {children}
     </ListItem>
   );
 };

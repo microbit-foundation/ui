@@ -11,6 +11,7 @@ import {
   ModalFooter,
   ModalHeader,
   TextField,
+  TextWrap,
 } from "@microbit/ui";
 import {
   FocusEvent,
@@ -119,10 +120,14 @@ export const NameProjectDialog = ({
       onCloseComplete={onCloseComplete}
     >
       <ModalHeader>
-        {heading ?? (
-          <FormattedMessage
-            {...uiPatternsMessage("ui-patterns.name-project-heading")}
-          />
+        {heading != null ? (
+          <TextWrap key="custom">{heading}</TextWrap>
+        ) : (
+          <TextWrap key="default">
+            <FormattedMessage
+              {...uiPatternsMessage("ui-patterns.name-project-heading")}
+            />
+          </TextWrap>
         )}
       </ModalHeader>
       <ModalCloseButton />

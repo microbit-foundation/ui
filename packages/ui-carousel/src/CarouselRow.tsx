@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { Box, Heading, HStack, Text, TextWrap } from "@microbit/ui";
+import { Box, Heading, HStack, Text } from "@microbit/ui";
 import { ReactNode, useId } from "react";
 import Carousel, { CarouselName, CarouselProps } from "./Carousel";
 
@@ -73,7 +73,7 @@ const CarouselRow = ({
             <Heading id={headingId} size="lg">
               {title}
             </Heading>
-            <TextWrap as="div">{titleSuffix}</TextWrap>
+            {titleSuffix}
           </HStack>
         )}
         <HStack gap={3}>{actions}</HStack>

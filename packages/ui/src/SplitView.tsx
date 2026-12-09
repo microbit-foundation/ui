@@ -31,6 +31,7 @@ import { RiMore2Fill } from "react-icons/ri";
 import { css, cx } from "styled-system/css";
 import { splitView } from "styled-system/recipes";
 import { SystemStyleObject } from "styled-system/types";
+import { TextWrap } from "./TextWrap";
 
 /**
  * - `open`: the primary pane is resizable and the splitter is shown.
@@ -571,7 +572,11 @@ const OpenSplitter = forwardRef<HTMLDivElement, SplitViewSplitterProps>(
           className,
         )}
       >
-        {children ?? <RiMore2Fill aria-hidden className={slots.grip} />}
+        {children != null ? (
+          <TextWrap>{children}</TextWrap>
+        ) : (
+          <RiMore2Fill aria-hidden className={slots.grip} />
+        )}
       </div>
     );
   },

@@ -19,7 +19,6 @@ import {
   Stack,
   SystemStyleObject,
   Text,
-  TextWrap,
   VisuallyHidden,
 } from "@microbit/ui";
 import { ReactNode, useCallback, useRef } from "react";
@@ -109,7 +108,7 @@ export const ProjectCard = ({
               onDuplicate={onDuplicate}
               onDelete={onDelete}
             />
-            <TextWrap as="div">{children}</TextWrap>
+            {children}
             <LinkOverlayButton
               onClick={handleOpen}
               css={{

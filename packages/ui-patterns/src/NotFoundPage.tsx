@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { Link } from "@microbit/ui";
+import { Link, TextWrap } from "@microbit/ui";
 import { ReactNode } from "react";
 import { FormattedMessage } from "react-intl";
 import { ErrorPage } from "./ErrorPage";
@@ -26,10 +26,14 @@ export const NotFoundPage = ({ homeUrl, homeLinkText }: NotFoundPageProps) => (
     }
   >
     <Link href={homeUrl} color="brand.600">
-      {homeLinkText ?? (
-        <FormattedMessage
-          {...uiPatternsMessage("ui-patterns.not-found-home-link")}
-        />
+      {homeLinkText != null ? (
+        <TextWrap key="custom">{homeLinkText}</TextWrap>
+      ) : (
+        <TextWrap key="default">
+          <FormattedMessage
+            {...uiPatternsMessage("ui-patterns.not-found-home-link")}
+          />
+        </TextWrap>
       )}
     </Link>
   </ErrorPage>
