@@ -69,7 +69,7 @@ it("crashes without the guard, so the tests below exercise it", () => {
 });
 
 it("appends a node React would insert before a translated one", () => {
-  const onFire = vi.fn();
+  const onFire = vi.fn<(error: TranslationGuardError) => void>();
   uninstall = installTranslationGuard(onFire);
   document.documentElement.classList.add("translated-ltr");
   document.documentElement.lang = "fr";
