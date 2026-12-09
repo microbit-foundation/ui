@@ -28,6 +28,7 @@ import {
 } from "./Field";
 import { Icon } from "./Icon";
 import { uiMessage } from "./messages";
+import { TextWrap } from "./TextWrap";
 
 export type SelectSlots = ReturnType<typeof select>;
 
@@ -139,7 +140,11 @@ export const Select = <T extends object>({
           </SelectValue>
           {indicator !== null && (
             <span className={slots.indicator} aria-hidden>
-              {indicator ?? <Icon as={RiArrowDownSLine} />}
+              {indicator !== undefined ? (
+                <TextWrap>{indicator}</TextWrap>
+              ) : (
+                <Icon as={RiArrowDownSLine} />
+              )}
             </span>
           )}
         </RACButton>

@@ -6,6 +6,7 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import { Avatar, AvatarBadge, avatarInitials, token } from "../src";
+import { renderTranslated } from "./simulate-translation";
 
 afterEach(cleanup);
 
@@ -194,4 +195,14 @@ it("derives no background colour once the photo is showing", () => {
   } finally {
     loader.restore();
   }
+});
+
+it("survives a page translator while the image changes before text children", () => {
+  expect(() =>
+    renderTranslated(
+      <Avatar name="Ada Lovelace">new</Avatar>,
+      <Avatar>new</Avatar>,
+      <Avatar name="Ada Lovelace">new</Avatar>,
+    ),
+  ).not.toThrow();
 });

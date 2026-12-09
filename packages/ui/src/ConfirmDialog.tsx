@@ -8,6 +8,7 @@ import { FormattedMessage } from "react-intl";
 import { Button } from "./Button";
 import { uiMessage } from "./messages";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "./Modal";
+import { TextWrap } from "./TextWrap";
 
 export interface ConfirmDialogProps {
   isOpen: boolean;
@@ -56,7 +57,13 @@ export const ConfirmDialog = ({
     <ModalBody>{body}</ModalBody>
     <ModalFooter css={{ gap: 3 }}>
       <Button autoFocus onPress={onCancel}>
-        {cancelText ?? <FormattedMessage {...uiMessage("ui.cancel-action")} />}
+        {cancelText != null ? (
+          <TextWrap key="custom">{cancelText}</TextWrap>
+        ) : (
+          <TextWrap key="default">
+            <FormattedMessage {...uiMessage("ui.cancel-action")} />
+          </TextWrap>
+        )}
       </Button>
       <Button variant="solid" tone="danger" onPress={onConfirm}>
         {confirmText}

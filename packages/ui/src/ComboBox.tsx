@@ -37,6 +37,7 @@ import {
 import { Icon } from "./Icon";
 import { uiMessage } from "./messages";
 import { SelectSlotProvider } from "./Select";
+import { TextWrap } from "./TextWrap";
 
 export interface ComboBoxProps<T extends object>
   extends Omit<RACComboBoxProps<T>, "className" | "children" | "style">,
@@ -238,7 +239,11 @@ const ComboBoxInner = <T extends object>(
               isDisabled={isPopoverHidden}
               className={slots.indicator}
             >
-              {indicator ?? <Icon as={RiArrowDownSLine} />}
+              {indicator !== undefined ? (
+                <TextWrap>{indicator}</TextWrap>
+              ) : (
+                <Icon as={RiArrowDownSLine} />
+              )}
             </RACButton>
           )}
         </div>

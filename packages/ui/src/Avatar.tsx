@@ -18,6 +18,7 @@ import { css, cx } from "styled-system/css";
 import { avatar, AvatarVariantProps } from "styled-system/recipes";
 import { token } from "styled-system/tokens";
 import { SystemStyleObject } from "styled-system/types";
+import { TextWrap } from "./TextWrap";
 
 /**
  * A djb2-style hash of the name, its low three bytes read as a colour. The
@@ -241,10 +242,14 @@ export const Avatar = ({
           role: "img",
           "aria-label": iconLabel,
         })
+      ) : icon == null ? (
+        <GenericAvatarIcon role="img" aria-label={iconLabel} />
       ) : (
-        icon ?? <GenericAvatarIcon role="img" aria-label={iconLabel} />
+        // A non-element icon may be text. TextWrap's `display: contents`
+        // keeps it a flex item, centred like the element icons above.
+        <TextWrap>{icon}</TextWrap>
       )}
-      {children}
+      <TextWrap>{children}</TextWrap>
     </span>
   );
 };

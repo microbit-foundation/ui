@@ -11,6 +11,7 @@ import {
 import { css, cx } from "styled-system/css";
 import { SystemStyleObject } from "styled-system/types";
 import { FieldLabel, FieldSupport, FieldSupportProps } from "./Field";
+import { TextWrap } from "./TextWrap";
 
 export interface CheckboxGroupProps
   extends Omit<RACCheckboxGroupProps, "className" | "style">,
@@ -50,21 +51,25 @@ export const CheckboxGroup = ({
       className={cx(cssProp ? css(cssProp) : undefined, className)}
       {...rest}
     >
-      {(renderProps) => (
-        <>
-          {label != null && (
-            <FieldLabel isRequired={rest.isRequired} css={labelCss}>
-              {label}
-            </FieldLabel>
-          )}
-          {typeof children === "function" ? children(renderProps) : children}
-          <FieldSupport
-            helperText={helperText}
-            errorMessage={errorMessage}
-            helperTextCss={helperTextCss}
-          />
-        </>
-      )}
+      {(renderProps) => {
+        const content =
+          typeof children === "function" ? children(renderProps) : children;
+        return (
+          <>
+            {label != null && (
+              <FieldLabel isRequired={rest.isRequired} css={labelCss}>
+                {label}
+              </FieldLabel>
+            )}
+            <TextWrap as="div">{content}</TextWrap>
+            <FieldSupport
+              helperText={helperText}
+              errorMessage={errorMessage}
+              helperTextCss={helperTextCss}
+            />
+          </>
+        );
+      }}
     </RACCheckboxGroup>
   );
 };

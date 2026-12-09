@@ -9,6 +9,7 @@ import userEvent from "@testing-library/user-event";
 import { ReactNode } from "react";
 import { IntlProvider } from "react-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderTranslated } from "../../ui/tests/simulate-translation";
 import { ErrorBoundary, NotFoundPage, UnexpectedErrorPage } from "../src";
 
 afterEach(cleanup);
@@ -82,6 +83,16 @@ describe("UnexpectedErrorPage", () => {
     await user.click(copy);
     expect(writeText).toHaveBeenCalledWith("abc123");
     expect(copy.getAttribute("aria-label")).toBe("Copied");
+  });
+
+  it("survives a page translator while the reference toggles before children", () => {
+    const page = (reference?: string) => (
+      <SharedUIProvider>
+        <UnexpectedErrorPage reference={reference}>Details</UnexpectedErrorPage>
+      </SharedUIProvider>
+    );
+    const container = renderTranslated(page(), page("abc123"), page());
+    expect(container.textContent).toContain("[Details]");
   });
 });
 

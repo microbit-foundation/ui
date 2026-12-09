@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { ConfirmDialog, Text } from "@microbit/ui";
+import { ConfirmDialog, Text, TextWrap } from "@microbit/ui";
 import { ReactNode, useCallback, useMemo, useState } from "react";
 import { FormattedMessage } from "react-intl";
 import { uiPatternsMessage } from "../messages";
@@ -176,19 +176,23 @@ export const useProjectActions = ({
         body={
           <Text>
             {target ? (
-              <FormattedMessage
-                {...uiPatternsMessage(
-                  "ui-patterns.delete-project-confirm-text",
-                )}
-                values={{ project: target.name }}
-              />
+              <TextWrap key="one">
+                <FormattedMessage
+                  {...uiPatternsMessage(
+                    "ui-patterns.delete-project-confirm-text",
+                  )}
+                  values={{ project: target.name }}
+                />
+              </TextWrap>
             ) : (
-              <FormattedMessage
-                {...uiPatternsMessage(
-                  "ui-patterns.delete-projects-confirm-text",
-                )}
-                values={{ numProjects: selectedCount }}
-              />
+              <TextWrap key="many">
+                <FormattedMessage
+                  {...uiPatternsMessage(
+                    "ui-patterns.delete-projects-confirm-text",
+                  )}
+                  values={{ numProjects: selectedCount }}
+                />
+              </TextWrap>
             )}
           </Text>
         }

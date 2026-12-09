@@ -9,6 +9,7 @@ import { css, cx } from "styled-system/css";
 import { tooltip } from "styled-system/recipes";
 import { SystemStyleObject } from "styled-system/types";
 import { PopoverArrow } from "./PopoverArrow";
+import { TextWrap } from "./TextWrap";
 
 export interface TooltipProps {
   /**
@@ -134,7 +135,7 @@ export const Tooltip = ({
       className={cx(tooltip(), cssProp ? css(cssProp) : undefined)}
     >
       {hasArrow && <PopoverArrow css={{ "& svg": { fill: "gray.700" } }} />}
-      {label}
+      <TextWrap>{label}</TextWrap>
     </RACTooltip>
   </TooltipTrigger>
 );

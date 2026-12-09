@@ -12,6 +12,7 @@ import {
   Icon,
   IconButton,
   Text,
+  TextWrap,
   useClipboard,
 } from "@microbit/ui";
 import { ReactNode } from "react";
@@ -75,7 +76,7 @@ export const UnexpectedErrorPage = ({
       </Text>
     )}
     {reference && <ErrorReference reference={reference} />}
-    {children}
+    <TextWrap as="div">{children}</TextWrap>
     <Box mt={2}>
       <Button variant="primary" onPress={onReload}>
         <FormattedMessage {...uiPatternsMessage("ui-patterns.reload-action")} />
