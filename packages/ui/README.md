@@ -128,6 +128,30 @@ node_modules/@microbit/ui/lang/ui.fr.json --ast --out-file ...` (multiple
 
 7. **`ToastProvider`** once near the root, inside the two providers above.
 
+8. **`installTranslationGuard`** once, early. Page translators such as
+   Google Translate replace text nodes, and React then crashes with
+   `NotFoundError` when it removes one or inserts before one. The guard
+   skips or appends instead, and passes a `TranslationGuardError` to its
+   callback for the app to report however it reports other errors. Call it
+   at startup if the logger exists by then:
+
+   ```ts
+   installTranslationGuard((error) => logging.error(error.message, error));
+   ```
+
+   or from an effect at the app root if the logger is created there,
+   returning the result so the patches come off on unmount:
+
+   ```ts
+   useEffect(
+     () => installTranslationGuard((error) => logger.backgroundError(error)),
+     [logger],
+   );
+   ```
+
+   It patches `Node.prototype` for the whole page. Wrapping text in
+   `TextWrap` remains the fix; the guard catches what slips through.
+
 ## Upgrading in an app
 
 After bumping the `@microbit/ui` version:
