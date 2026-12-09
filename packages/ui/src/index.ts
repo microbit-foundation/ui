@@ -66,6 +66,7 @@ export * from "./Tooltip";
 export * from "./TooltipButton";
 export * from "./Toast";
 export * from "./VisuallyHidden";
+export * from "./translationGuard";
 export type {
   SafeAreaNavInsets,
   SafeAreaNavSource,
