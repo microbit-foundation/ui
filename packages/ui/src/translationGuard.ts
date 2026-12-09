@@ -68,9 +68,11 @@ const isTranslated = () => {
  * Install it early, before a translator gets to the page: at startup, or
  * from an effect at the app root if reporting needs the app's state (return
  * the result from the effect). `onFire` is called the first time each
- * method is caught, with an error to report. Calling it again while
- * installed does nothing and returns the same function, which removes the
- * patches.
+ * method is caught, with an error to report.
+ *
+ * Returns an uninstall function that removes the patches. Calling
+ * `installTranslationGuard` again while the guard is installed is a no-op
+ * that returns the same uninstall function.
  */
 export const installTranslationGuard = (
   onFire: (error: TranslationGuardError) => void,
