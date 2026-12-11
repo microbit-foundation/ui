@@ -110,7 +110,7 @@ describe("TranslationOfferDialog", () => {
       screen.getByRole("button", { name: "Switch to French" }),
     );
     // What the next page load's <head> script does.
-    initDocumentLanguage("fr");
+    initDocumentLanguage("fr", ["en", "fr"]);
     expect(document.documentElement.getAttribute("translate")).toBe("no");
   });
 

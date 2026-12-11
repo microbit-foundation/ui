@@ -32,7 +32,9 @@ blocks.
   the same tag, else a variant of the same language in the same script
   (`en-GB` → `en`, `pt` → `pt-BR`), never across scripts (`zh-CN` isn't
   `zh-TW`).
-- **`initDocumentLanguage`**: sets `<html lang>` before the app loads, and
+- **`initDocumentLanguage`**: sets `<html lang>` before the app loads, to
+  the language setting if the app's UI is translated into it, otherwise
+  `en` (so Google offers to translate the English page), and
   `translate="no"` in a tab the user switched to our translation from
   `TranslationOfferDialog`. Chrome decides whether to translate before the
   app renders, so call it from a script in `<head>`.
