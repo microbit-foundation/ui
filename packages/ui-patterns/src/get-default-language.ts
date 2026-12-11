@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { match } from "@formatjs/intl-localematcher";
+import { matchLanguage } from "./match-language";
 
 export interface DefaultLanguageOptions {
   /**
@@ -26,24 +26,13 @@ export interface DefaultLanguageOptions {
   requestedLanguages?: readonly string[];
 }
 
-const isValidLanguageId = (langId: string): boolean => {
-  try {
-    Intl.getCanonicalLocales(langId);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-// match() returns its default verbatim when nothing matches so a sentinel
-// lets us distinguish no-match from a real match of the default language.
-const noMatch = "x-no-match";
-
 /**
- * The initial language for a first run: BCP 47 best-fit matching of the URL
- * hint (first) and the browser/OS language preferences against the ids the
- * app allows to be auto-selected. Falls back to English — the family's
- * source language, which every app ships.
+ * The initial language for a first run: the URL hint, then the browser/OS
+ * language preferences, in order, each matched with `matchLanguage` against
+ * the ids the app allows to be auto-selected. The first that matches wins,
+ * so a user's first language is never passed over for a closer match
+ * further down their list. Falls back to English, the family's source
+ * language, which every app ships.
  */
 export const getDefaultLanguageId = ({
   autoSelectableIds,
@@ -52,11 +41,12 @@ export const getDefaultLanguageId = ({
 }: DefaultLanguageOptions): string => {
   const requested = languageHint
     ? [languageHint, ...requestedLanguages]
-    : [...requestedLanguages];
-  const matched = match(
-    requested.filter(isValidLanguageId),
-    [...autoSelectableIds],
-    noMatch,
-  );
-  return matched === noMatch ? "en" : matched;
+    : requestedLanguages;
+  for (const tag of requested) {
+    const matched = matchLanguage(tag, autoSelectableIds);
+    if (matched) {
+      return matched;
+    }
+  }
+  return "en";
 };

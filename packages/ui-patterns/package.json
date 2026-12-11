@@ -12,6 +12,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./messages": "./src/messages.ts",
+    "./startup": "./src/startup.ts",
     "./lang/*": "./lang/*"
   },
   "files": [
@@ -29,9 +30,6 @@
     "typecheck": "npm run panda && tsc --noEmit",
     "pretest": "npm run panda",
     "test": "vitest run"
-  },
-  "dependencies": {
-    "@formatjs/intl-localematcher": "^0.8.0"
   },
   "peerDependencies": {
     "@microbit/ui": "^0.7.0",

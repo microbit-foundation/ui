@@ -22,11 +22,29 @@ blocks.
   lists, as `{ id, name, enName }` with canonical BCP 47 ids (which are also
   the family's Crowdin codes). Apps indicate support by id — the
   `KnownLanguageId` union makes a typo or mis-cased id a compile error.
-- **`getDefaultLanguageId`** — first-run language selection: BCP 47 best-fit
-  matching of a `?l=` URL hint and the browser/OS preferences against the ids
-  the app allows to be auto-selected. The candidate set is the app's call —
+- **`getDefaultLanguageId`** — first-run language selection: a `?l=` URL
+  hint, then the browser/OS preferences in order, each matched with
+  `matchLanguage` against the ids the app allows to be auto-selected; the
+  first match wins. The candidate set is the app's call —
   pass a narrowed set where landing a user in a language silently would be
   wrong (e.g. incomplete native-app translations).
+- **`matchLanguage`**: matches one language tag to one of the app's ids:
+  the same tag, else a variant of the same language in the same script
+  (`en-GB` → `en`, `pt` → `pt-BR`), never across scripts (`zh-CN` isn't
+  `zh-TW`).
+- **`initDocumentLanguage`**: sets `<html lang>` before the app loads, and
+  `translate="no"` in a tab the user switched to our translation from
+  `TranslationOfferDialog`. Chrome decides whether to translate before the
+  app renders, so call it from a script in `<head>`.
+  `@microbit/ui-patterns/startup` exports it with the matching, without
+  React, for that script.
+
+- **`TranslationOfferDialog`**: shown when Google Translate is
+  translating the page into a language the app has its own translation
+  for. It offers to switch, through a callback the app supplies, which
+  typically saves the setting and reloads. `useTranslatorLanguage` is the
+  detection on its own. The text is plain English, since only users of
+  Google Translate see it, and it's translated for them.
 
 - **Project components** — the building blocks of a "my projects" page:
   `ProjectCard`, the selection toolbar, search and sort controls, the
