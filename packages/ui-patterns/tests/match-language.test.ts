@@ -34,6 +34,11 @@ it("doesn't match across scripts", () => {
   expect(matchLanguage("zh-CN", ids)).toBeUndefined();
 });
 
+it("matches generic Norwegian to Bokmål", () => {
+  expect(matchLanguage("no", ["en", "nb", "nn-NO"])).toBe("nb");
+  expect(matchLanguage("nn", ["en", "nb", "nn-NO"])).toBe("nn-NO");
+});
+
 it("doesn't match a language we don't have, or a malformed tag", () => {
   expect(matchLanguage("de", ids)).toBeUndefined();
   expect(matchLanguage("not a tag", ids)).toBeUndefined();

@@ -33,8 +33,12 @@ export const preventTranslationInTab = (languageId: string): void => {
 
 /**
  * Sets `<html lang>` to the language the app is about to render in, and
- * `translate="no"` if the user switched to it from `TranslationOfferDialog`
- * in this tab.
+ * asks Google not to translate the page if the user switched to it from
+ * `TranslationOfferDialog` in this tab.
+ *
+ * That's `<meta name="google" content="notranslate">`: Chrome ignores
+ * `translate="no"` on `<html>` when it's carrying a translation over from
+ * the tab's last page. The attribute is set too, for other translators.
  *
  * Chrome decides whether to translate a page before the app has rendered,
  * from `<html lang>` among other things, so call this from a script in the
@@ -52,5 +56,9 @@ export const initDocumentLanguage = (languageId: string): void => {
   }
   if (prevented === languageId) {
     root.setAttribute("translate", "no");
+    const meta = document.createElement("meta");
+    meta.name = "google";
+    meta.content = "notranslate";
+    document.head.appendChild(meta);
   }
 };

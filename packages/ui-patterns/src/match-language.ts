@@ -13,6 +13,13 @@ const parse = (tag: string): Intl.Locale | undefined => {
 };
 
 /**
+ * Generic language codes that browsers send for a language we list by a
+ * more specific code. `no` (Norwegian) is written as Bokmål, `nb`, by
+ * default.
+ */
+const languageAliases: Record<string, string> = { no: "nb" };
+
+/**
  * Finds the language in `languageIds` for a single language tag, such as
  * one of `navigator.languages` or a page translator's target language.
  *
@@ -26,7 +33,7 @@ const parse = (tag: string): Intl.Locale | undefined => {
  *    have.
  *
  * Different scripts never match, so `zh-CN` (Simplified Chinese) doesn't
- * match `zh-TW` (Traditional).
+ * match `zh-TW` (Traditional). Generic Norwegian, `no`, counts as `nb`.
  */
 export const matchLanguage = <T extends string>(
   tag: string,
@@ -43,10 +50,11 @@ export const matchLanguage = <T extends string>(
     return exact;
   }
   const likely = requested.maximize();
+  const language = languageAliases[requested.language] ?? requested.language;
   const candidates = languageIds.filter((id) => {
     const locale = parse(id);
     return (
-      locale?.language === requested.language &&
+      locale?.language === language &&
       locale.maximize().script === likely.script
     );
   });
