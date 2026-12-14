@@ -37,7 +37,8 @@ const isValidLanguageId = (langId: string): boolean => {
 
 // match() returns its default verbatim when nothing matches so a sentinel
 // lets us distinguish no-match from a real match of the default language.
-const noMatch = "x-no-match";
+// Must be a valid tag or match throws.
+const noMatch = "und";
 
 /**
  * The initial language for a first run: BCP 47 best-fit matching of the URL
