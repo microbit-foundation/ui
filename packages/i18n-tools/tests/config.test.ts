@@ -13,6 +13,7 @@ import {
   catalogLocales,
   inCrowdin,
   expandTemplate,
+  isApprovedOnly,
   resolveConfig,
   strayTranslationFiles,
 } from "../src/config.ts";
@@ -137,6 +138,41 @@ describe("resolveConfig", () => {
         "/",
       ),
     ).not.toThrow();
+  });
+});
+
+describe("includeUnapproved", () => {
+  it("makes every language approved-only by default, bar the in-context one", () => {
+    const config = resolveConfig(
+      { ...base, languages: ["fr", "pt-BR", "lol"] },
+      "/",
+    );
+    expect(config.includeUnapproved).toEqual([]);
+    expect(isApprovedOnly(config, "fr")).toBe(true);
+    expect(isApprovedOnly(config, "lol")).toBe(false);
+  });
+
+  it("exempts the languages listed, in the config's casing", () => {
+    const config = resolveConfig(
+      {
+        ...base,
+        includeUnapproved: ["pt-br", "cy"],
+        catalogs: [{ source: "lang/ui.en.json", languages: ["cy"] }],
+      },
+      "/",
+    );
+    expect(config.includeUnapproved).toEqual(["pt-BR", "cy"]);
+    expect(isApprovedOnly(config, "pt-BR")).toBe(false);
+    expect(isApprovedOnly(config, "fr")).toBe(true);
+  });
+
+  it("rejects a language the config does not download", () => {
+    expect(() =>
+      resolveConfig({ ...base, includeUnapproved: ["de"] }, "/"),
+    ).toThrow(/includeUnapproved.*de is not a configured language/);
+    expect(() =>
+      resolveConfig({ ...base, includeUnapproved: "fr" }, "/"),
+    ).toThrow(ConfigError);
   });
 });
 

@@ -12,14 +12,14 @@ subproject, say).
 
 ## Commands
 
-| Command                     | What it does                                                                                                                                                                                                                           |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `microbit-i18n tidy`        | Sorts and prunes every catalog, drops what a translation shouldn't hold (see below) and checks each translation keeps its placeholders. `--check` for CI.                                                                              |
-| `microbit-i18n compile`     | Writes the compiled per-locale catalogs the app loads: formatjs AST, English backfilled, package catalogs merged in.                                                                                                                   |
-| `microbit-i18n download`    | Fetches translations for the configured languages. `--language <id>` for a subset; `--approved-only` to leave out unapproved translations; `--summary <file>` (or `I18N_SUMMARY`) for a Markdown account of the run.                   |
-| `microbit-i18n upload`      | Replaces the English sources in Crowdin after showing what changes (the ids for a catalog, a diff for other files), adding new files and directories. `--keep-translations` for corrections translators need not revisit; `--dry-run`. |
-| `microbit-i18n status`      | Per-language translation and approval progress for this repo's files, configured languages marked.                                                                                                                                     |
-| `microbit-i18n new-strings` | English copy added since a git ref (`--base`, default `main`) with a Crowdin-style word count, for translation cost estimates.                                                                                                         |
+| Command                     | What it does                                                                                                                                                                                                                                                     |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `microbit-i18n tidy`        | Sorts and prunes every catalog, drops what a translation shouldn't hold (see below) and checks each translation keeps its placeholders. `--check` for CI.                                                                                                        |
+| `microbit-i18n compile`     | Writes the compiled per-locale catalogs the app loads: formatjs AST, English backfilled, package catalogs merged in.                                                                                                                                             |
+| `microbit-i18n download`    | Fetches translations for the configured languages, approved only bar `includeUnapproved`. `--language <id>` for a subset; `--approved-only <id>` to trial a language as approved-only; `--summary <file>` (or `I18N_SUMMARY`) for a Markdown account of the run. |
+| `microbit-i18n upload`      | Replaces the English sources in Crowdin after showing what changes (the ids for a catalog, a diff for other files), adding new files and directories. `--keep-translations` for corrections translators need not revisit; `--dry-run`.                           |
+| `microbit-i18n status`      | Per-language translation and approval progress for this repo's files, configured languages marked, and whether each includes unapproved translations.                                                                                                            |
+| `microbit-i18n new-strings` | English copy added since a git ref (`--base`, default `main`) with a Crowdin-style word count, for translation cost estimates.                                                                                                                                   |
 
 `download`, `upload` and `status` need a Crowdin personal access token in
 `CROWDIN_PERSONAL_TOKEN`.
@@ -60,6 +60,9 @@ export default defineConfig({
   // Crowdin language ids to download. Adding one here is the deliberate step
   // that brings a language into the repo.
   languages: ["ca", "es-ES", "fr", "ja", "pt-BR", "lol"],
+  // Languages that still download unapproved translations. The rest take
+  // only what a proofreader has approved.
+  includeUnapproved: ["ca", "fr"],
   catalogs: [
     {
       source: "lang/ui.en.json",
@@ -114,6 +117,26 @@ out of Crowdin. pxt-microbit-ml's help pages pin the extension's version in a
 code block that Crowdin treats as a string, so its upload puts a placeholder
 there and its download restores the version from the English page, and
 translators see a line that never changes.
+
+## Approved translations
+
+A language downloads only the translations a proofreader has approved in
+Crowdin, so its unapproved strings show in English: missing from a catalog,
+which `compile` backfills, and exported as English in a `files` entry. A
+Markdown page can then mix languages. The languages in `includeUnapproved`
+download everything instead, as does `lol`, without being listed. It is a
+list per repo; the `@microbit/ui` packages' strings reach every app, so the
+`ui` repo's list decides it for those strings in all of them.
+
+The aim is an empty list. To decide when a language can leave it, the log
+and the `--summary` file count each language's strings that are translated
+but not approved, with their words as a measure of the proofreading left,
+and name the listed languages with none. The counts are Crowdin's, from its
+progress figures for each file, so they can differ slightly from the
+messages written: strings hidden in Crowdin, say, or translations left out
+for their placeholders. `--approved-only <id>` downloads a listed language
+approved-only for one run, so the diff shows exactly which strings would go
+back to English.
 
 ## What the catalogs hold
 
