@@ -3,20 +3,30 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import type { SourceFilesModel } from "@crowdin/crowdin-api-client";
+import type {
+  SourceFilesModel,
+  TranslationStatusModel,
+} from "@crowdin/crowdin-api-client";
 import fs from "node:fs";
 import path from "node:path";
 import {
+  ConfigError,
   catalogLanguages,
-  configuredLanguages,
   expandTemplate,
+  findLanguage,
   inContextLanguage,
   inCrowdin,
+  isApprovedOnly,
   translationPath,
   type ResolvedConfig,
 } from "../config.ts";
 import { CrowdinProject, describeError, requireToken } from "../crowdin.ts";
-import { formatSummary, type DownloadSummary } from "../summary.ts";
+import {
+  formatApproval,
+  formatSummary,
+  type ApprovalMode,
+  type DownloadSummary,
+} from "../summary.ts";
 import { parseCrowdinCatalog } from "../formats.ts";
 import {
   dropInvalidTranslations,
@@ -30,7 +40,12 @@ import {
 export interface DownloadOptions {
   /** Crowdin language ids; defaults to every configured language. */
   languages?: string[];
-  approvedOnly?: boolean;
+  /**
+   * Languages to download approved-only for this run although the config
+   * includes their unapproved translations, so the diff shows what leaving
+   * `includeUnapproved` would change.
+   */
+  trialApprovedOnly?: string[];
   /** Write a Markdown summary of the download to this file. */
   summary?: string;
 }
@@ -46,20 +61,33 @@ const languageFilter = (
   if (!requested?.length) {
     return (languages) => languages;
   }
-  const all = configuredLanguages(config);
-  const known = new Map(all.map((l) => [l.toLowerCase(), l]));
   const selected = new Set(
-    requested.map((r) => {
-      const language = known.get(r.toLowerCase());
-      if (!language) {
-        throw new Error(
-          `${r} is not a configured language (${all.join(", ")})`,
+    requested.map((r) => findLanguage(config, r, "--language")),
+  );
+  return (languages) => languages.filter((l) => selected.has(l));
+};
+
+const approvalMode = (
+  config: ResolvedConfig,
+  trial: string[] | undefined,
+): ((language: string) => ApprovalMode) => {
+  const trialled = new Set(
+    (trial ?? []).map((t) => {
+      const language = findLanguage(config, t, "--approved-only");
+      if (language === inContextLanguage) {
+        throw new ConfigError(
+          `--approved-only: ${inContextLanguage} is the in-context pseudo-language and always downloads everything`,
         );
       }
       return language;
     }),
   );
-  return (languages) => languages.filter((l) => selected.has(l));
+  return (language) =>
+    trialled.has(language)
+      ? "trial"
+      : isApprovedOnly(config, language)
+        ? "approved"
+        : "all";
 };
 
 const writeBytes = (file: string, data: Uint8Array): void => {
@@ -72,6 +100,8 @@ export const runDownload = async (
   options: DownloadOptions,
 ): Promise<number> => {
   const select = languageFilter(config, options.languages);
+  const mode = approvalMode(config, options.trialApprovedOnly);
+  const approvedOnly = (language: string) => mode(language) !== "all";
   const project = await CrowdinProject.connect(config.crowdin, requireToken());
   const { directory } = config.crowdin;
   const dropped: Issue[] = [];
@@ -81,11 +111,49 @@ export const runDownload = async (
     failed.push({ file, error: describeError(e) });
     console.error(`${file}: ${describeError(e)}`);
   };
+  const approval: DownloadSummary["approval"] = [];
+  const approvalUnavailable: DownloadSummary["approvalUnavailable"] = [];
+  /**
+   * Records Crowdin's progress for the languages downloaded from a file.
+   * The figures inform the config rather than the download, so a failure
+   * is noted and the download goes on.
+   */
+  const recordApproval = async (
+    crowdinPath: string,
+    languages: string[],
+    progress: () => Promise<TranslationStatusModel.LanguageProgress[]>,
+  ) => {
+    // The in-context pseudo-language's "translations" are placeholders.
+    const counted = languages.filter((l) => l !== inContextLanguage);
+    if (!counted.length) {
+      return;
+    }
+    try {
+      const byLanguage = new Map(
+        (await progress()).map((p) => [p.languageId.toLowerCase(), p]),
+      );
+      for (const language of counted) {
+        const p = byLanguage.get(language.toLowerCase());
+        if (p) {
+          approval.push({
+            file: crowdinPath,
+            language,
+            mode: mode(language),
+            strings: p.phrases,
+            words: p.words,
+          });
+        }
+      }
+    } catch (e) {
+      approvalUnavailable.push({ file: crowdinPath, error: describeError(e) });
+      console.warn(`${crowdinPath}: no approval counts: ${describeError(e)}`);
+    }
+  };
 
   const downloadOther = async (language: string, crowdinPath: string) => {
     const file = await project.requireFile(crowdinPath);
     const text = await project.downloadTranslation(file, language, {
-      approvedOnly: options.approvedOnly,
+      approvedOnly: approvedOnly(language),
       skipUntranslated: language !== inContextLanguage,
     });
     return crowdinPath.endsWith(".json") ? (JSON.parse(text) as unknown) : text;
@@ -102,11 +170,15 @@ export const runDownload = async (
       continue;
     }
     const english = readCatalog(path.resolve(config.root, catalog.source));
-    for (const language of select(catalogLanguages(config, catalog))) {
+    const languages = select(catalogLanguages(config, catalog));
+    await recordApproval(crowdinPath, languages, () =>
+      project.fileProgress(file),
+    );
+    for (const language of languages) {
       const relative = translationPath(catalog, language);
       try {
         const text = await project.downloadTranslation(file, language, {
-          approvedOnly: options.approvedOnly,
+          approvedOnly: approvedOnly(language),
           skipUntranslated: language !== inContextLanguage,
         });
         let messages = parseCrowdinCatalog(
@@ -128,7 +200,7 @@ export const runDownload = async (
         writeCatalog(path.resolve(config.root, relative), tidied);
         written.push(relative);
         console.log(
-          `${relative}: ${Object.keys(tidied).length}/${Object.keys(english).length} messages`,
+          `${relative}: ${Object.keys(tidied).length}/${Object.keys(english).length} messages${approvedOnly(language) ? " (approved only)" : ""}`,
         );
       } catch (e) {
         fail(relative, e);
@@ -139,11 +211,17 @@ export const runDownload = async (
   for (const entry of config.files) {
     const crowdinPath = `${directory}/${entry.crowdinFile}`;
     const fileOptions = (language: string) => ({
-      approvedOnly: options.approvedOnly,
+      approvedOnly: approvedOnly(language),
       skipUntranslated:
         language !== inContextLanguage && (entry.skipUntranslated ?? false),
     });
-    for (const language of select(config.languages)) {
+    const languages = select(config.languages);
+    await recordApproval(crowdinPath, languages, async () =>
+      entry.crowdinFile.endsWith("/")
+        ? project.directoryProgress(await project.requireDirectory(crowdinPath))
+        : project.fileProgress(await project.requireFile(crowdinPath)),
+    );
+    for (const language of languages) {
       const local = path.resolve(
         config.root,
         expandTemplate(entry.local, language),
@@ -202,10 +280,23 @@ export const runDownload = async (
     );
     console.warn(formatIssues(dropped));
   }
+  const approvalTable = formatApproval(approval);
+  if (approvalTable.length) {
+    console.log(`\nApproval in Crowdin:\n${approvalTable.join("\n")}`);
+  }
   if (options.summary) {
     const file = path.resolve(options.summary);
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, formatSummary({ written, failed, dropped }));
+    fs.writeFileSync(
+      file,
+      formatSummary({
+        written,
+        failed,
+        dropped,
+        approval,
+        approvalUnavailable,
+      }),
+    );
   }
   if (failed.length) {
     console.error(`${failed.length} download(s) failed`);

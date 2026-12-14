@@ -443,6 +443,18 @@ export class CrowdinProject {
       languageId: fromCrowdinLanguageId(p.data.languageId),
     }));
   }
+
+  async directoryProgress(
+    directory: SourceFilesModel.Directory,
+  ): Promise<TranslationStatusModel.LanguageProgress[]> {
+    const response = await this.api.translationStatusApi
+      .withFetchAll(fetchAllLimit)
+      .getDirectoryProgress(this.projectId, directory.id);
+    return response.data.map((p) => ({
+      ...p.data,
+      languageId: fromCrowdinLanguageId(p.data.languageId),
+    }));
+  }
 }
 
 /** A readable rendering of a Crowdin API error, which otherwise hides the detail. */
