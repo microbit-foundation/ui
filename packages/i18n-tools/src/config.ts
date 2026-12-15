@@ -32,6 +32,7 @@ export interface ResolvedConfig {
   root: string;
   crowdin: CrowdinConfig;
   languages: string[];
+  includeUnapproved: string[];
   catalogs: ResolvedCatalog[];
   files: FileConfig[];
 }
@@ -178,13 +179,24 @@ export const resolveConfig = (
       }
     }
   }
-  return {
+  const resolved: ResolvedConfig = {
     root,
     crowdin: crowdin as unknown as CrowdinConfig,
     languages: config.languages,
+    includeUnapproved: [],
     catalogs: catalogs.map(resolveCatalog),
     files,
   };
+  const includeUnapproved = config.includeUnapproved ?? [];
+  if (!isStringArray(includeUnapproved)) {
+    throw new ConfigError(
+      "`includeUnapproved` must be an array of Crowdin language ids",
+    );
+  }
+  resolved.includeUnapproved = includeUnapproved.map((l) =>
+    findLanguage(resolved, l, "`includeUnapproved`"),
+  );
+  return resolved;
 };
 
 export const loadConfig = async (
@@ -229,6 +241,36 @@ export const configuredLanguages = (config: ResolvedConfig): string[] => [
     ...config.catalogs.flatMap((c) => c.languages ?? []),
   ]),
 ];
+
+/**
+ * A configured language by id, ignoring case, in the config's casing.
+ * `where` names what asked for it, for the error if it is not configured.
+ */
+export const findLanguage = (
+  config: ResolvedConfig,
+  language: string,
+  where: string,
+): string => {
+  const all = configuredLanguages(config);
+  const match = all.find((l) => l.toLowerCase() === language.toLowerCase());
+  if (!match) {
+    throw new ConfigError(
+      `${where}: ${language} is not a configured language (${all.join(", ")})`,
+    );
+  }
+  return match;
+};
+
+/**
+ * Whether a language downloads only approved translations: every language
+ * but those in `includeUnapproved` and the in-context pseudo-language.
+ */
+export const isApprovedOnly = (
+  config: ResolvedConfig,
+  language: string,
+): boolean =>
+  language !== inContextLanguage &&
+  !config.includeUnapproved.includes(language);
 
 /** Whether the catalog has a file in Crowdin at all. */
 export const inCrowdin = (catalog: ResolvedCatalog): boolean =>

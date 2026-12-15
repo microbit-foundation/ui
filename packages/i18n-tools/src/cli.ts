@@ -21,7 +21,10 @@ Commands:
   compile       Write the compiled per-locale catalogs the app loads
   download      Fetch translations from Crowdin into the repo
                   --language <id>   only this language (repeatable)
-                  --approved-only   only approved translations
+                  --approved-only <id>
+                                    approved translations only for this language,
+                                    though the config includes its unapproved ones,
+                                    to trial the change (repeatable)
                   --summary <file>  write a Markdown summary of the download
                                     (or set I18N_SUMMARY)
   upload        Replace the English sources in Crowdin
@@ -58,7 +61,7 @@ export const main = async (argv: string[]): Promise<number> => {
         config: { type: "string" },
         check: { type: "boolean" },
         language: { type: "string", multiple: true },
-        "approved-only": { type: "boolean" },
+        "approved-only": { type: "string", multiple: true },
         summary: { type: "string" },
         "keep-translations": { type: "boolean" },
         "dry-run": { type: "boolean" },
@@ -105,7 +108,7 @@ export const main = async (argv: string[]): Promise<number> => {
       case "download":
         return await runDownload(config, {
           languages: values.language as string[] | undefined,
-          approvedOnly: values["approved-only"] as boolean | undefined,
+          trialApprovedOnly: values["approved-only"] as string[] | undefined,
           // The env var lets a workflow ask for the summary without knowing
           // how the repo invokes the download.
           summary:

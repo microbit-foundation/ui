@@ -31,6 +31,9 @@
     "pretest": "npm run panda",
     "test": "vitest run"
   },
+  "dependencies": {
+    "@formatjs/intl-localematcher": "^0.10.0"
+  },
   "peerDependencies": {
     "@microbit/ui": "^0.7.0",
     "@pandacss/dev": "^2.4.0",

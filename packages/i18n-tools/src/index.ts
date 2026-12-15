@@ -145,6 +145,15 @@ export interface Config {
    * here is the deliberate step that brings it into the repo.
    */
   languages: string[];
+  /**
+   * Languages that download unapproved translations as well as approved
+   * ones. Every other language downloads only what a proofreader has
+   * approved in Crowdin, so its unapproved strings show in English. The
+   * download summary counts each language's unapproved strings, to show
+   * when one can leave this list. The `lol` in-context pseudo-language
+   * always downloads everything.
+   */
+  includeUnapproved?: string[];
   catalogs?: CatalogConfig[];
   files?: FileConfig[];
 }
