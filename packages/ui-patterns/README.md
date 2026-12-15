@@ -65,8 +65,9 @@ blocks.
   `errorElement`s stay app-side (they need react-router's `useRouteError`)
   and render the same views.
 
-(`<html lang>` needs nothing from this package: `@microbit/ui`'s
-`SharedUIProvider` keeps it in step with the locale automatically.)
+(Once the app has loaded, `@microbit/ui`'s `SharedUIProvider` keeps
+`<html lang>` in step with the locale. `initDocumentLanguage` only sets it
+before then.)
 
 ## Consumption
 
