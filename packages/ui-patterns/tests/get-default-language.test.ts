@@ -26,6 +26,33 @@ it("best-fits regional variants", () => {
   ).toBe("pt-BR");
 });
 
+it("takes the first preference that matches, even if a later one is closer", () => {
+  expect(
+    getDefaultLanguageId({
+      autoSelectableIds: ["en", "es-ES"],
+      requestedLanguages: ["en-GB-oxendict", "es"],
+    }),
+  ).toBe("en");
+});
+
+it("matches a bare language to its likely region", () => {
+  expect(
+    getDefaultLanguageId({
+      autoSelectableIds: ["en", "pt-BR", "pt-PT"],
+      requestedLanguages: ["pt"],
+    }),
+  ).toBe("pt-BR");
+});
+
+it("doesn't match across scripts", () => {
+  expect(
+    getDefaultLanguageId({
+      autoSelectableIds: ["en", "zh-TW"],
+      requestedLanguages: ["zh-CN"],
+    }),
+  ).toBe("en");
+});
+
 it("prefers the URL hint over browser languages", () => {
   expect(
     getDefaultLanguageId({
