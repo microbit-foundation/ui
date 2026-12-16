@@ -7,15 +7,22 @@
 export type TranslationGuardMethod = "removeChild" | "insertBefore";
 
 /**
- * Reports a DOM call the translation guard caught. It's created inside the
- * patched call, so its stack leads back through React to the update that
- * tripped it.
+ * Reports a DOM call the translation guard caught.
+ *
+ * React makes these calls after its components have rendered, so the stack
+ * only shows React. `location` says where in the page it happened instead.
  */
 export class TranslationGuardError extends Error {
   /**
    * The DOM call that would have thrown.
    */
   readonly method: TranslationGuardMethod;
+  /**
+   * The element the call was made on and a few of its ancestors, as tags
+   * and classes, e.g. `div.card > p.text`. Attribute values are left out,
+   * as they can hold user data.
+   */
+  readonly location: string;
   /**
    * Whether Google Translate had translated the page, judging by the
    * classes it adds to `<html>`. Other translators aren't detected.
@@ -28,18 +35,48 @@ export class TranslationGuardError extends Error {
 
   constructor(
     method: TranslationGuardMethod,
+    location: string,
     translated: boolean,
     documentLang: string,
   ) {
     super(
-      `Page translator DOM conflict in ${method} (translated: ${translated}, lang: ${documentLang || "unset"})`,
+      `Page translator DOM conflict in ${method} at ${location || "unknown"} (translated: ${translated}, lang: ${documentLang || "unset"})`,
     );
     this.name = "TranslationGuardError";
     this.method = method;
+    this.location = location;
     this.translated = translated;
     this.documentLang = documentLang;
   }
 }
+
+/**
+ * How many elements `describeLocation` includes, starting from the one the
+ * call was made on.
+ */
+const locationDepth = 3;
+
+/**
+ * An element as its tag and classes, e.g. `p.text.text--size_md`.
+ */
+const describeElement = (element: Element): string =>
+  [element.localName, ...Array.from(element.classList)].join(".");
+
+/**
+ * The node and its nearest ancestors, outermost first, stopping at
+ * `<body>`.
+ */
+const describeLocation = (node: Node): string => {
+  const parts: string[] = [];
+  for (
+    let element = node instanceof Element ? node : node.parentElement;
+    element && element !== document.body && parts.length < locationDepth;
+    element = element.parentElement
+  ) {
+    parts.unshift(describeElement(element));
+  }
+  return parts.join(" > ");
+};
 
 let uninstall: (() => void) | undefined;
 
@@ -84,7 +121,7 @@ export const installTranslationGuard = (
     return () => {};
   }
   const fired = new Set<TranslationGuardMethod>();
-  const fire = (method: TranslationGuardMethod) => {
+  const fire = (method: TranslationGuardMethod, parent: Node) => {
     if (fired.has(method)) {
       return;
     }
@@ -92,6 +129,7 @@ export const installTranslationGuard = (
     onFire(
       new TranslationGuardError(
         method,
+        describeLocation(parent),
         isTranslated(),
         document.documentElement.lang,
       ),
@@ -104,7 +142,7 @@ export const installTranslationGuard = (
 
   proto.removeChild = function <T extends Node>(this: Node, child: T): T {
     if (child.parentNode !== this) {
-      fire("removeChild");
+      fire("removeChild", this);
       return child;
     }
     return removeChild.call(this, child) as T;
@@ -116,7 +154,7 @@ export const installTranslationGuard = (
     child: Node | null,
   ): T {
     if (child && child.parentNode !== this) {
-      fire("insertBefore");
+      fire("insertBefore", this);
       return this.appendChild(node);
     }
     return insertBefore.call(this, node, child) as T;
