@@ -189,7 +189,7 @@ Three concerns:
    built-ins such as `AbortSignal.timeout`, without which a dialog that focuses
    a text input opens invisibly on touch devices. This isn't only Safari: the
    same calls fail in Chrome below 103 and Firefox below 100. Import this
-   package's `polyfills`, which covers what our dependencies use.
+   package's `polyfills`, which covers what its own dependencies use.
    CI runs `npm run check:browser-apis` to catch a dependency update that needs
    another.
 

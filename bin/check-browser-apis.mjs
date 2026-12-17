@@ -30,7 +30,7 @@ const FLOOR = {
 };
 
 // Covered by packages/ui/src/polyfills.ts.
-const POLYFILLED = new Set([".at", "AbortSignal.timeout"]);
+const POLYFILLED = new Set(["AbortSignal.timeout"]);
 
 /**
  * Uses that are safe without a polyfill. `in` is part of the module's path, so
