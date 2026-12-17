@@ -16,11 +16,9 @@
  * The fix: rewrite the inline/block logical shorthands into their -start/-end
  * longhands. Kept logical (not physical left/right) so RTL still flips.
  *
- * This is one of TWO legacy concerns for the same era of browsers; the other
- * is @layer, which those browsers drop wholesale. Apps also run
- * @csstools/postcss-cascade-layers (de-layering) and pin build.cssTarget — see
- * the "Legacy browser support" section of the README. All of it is expected to
- * be removed together when the floor rises.
+ * This is one of several legacy concerns. Apps also run off-the-shelf plugins
+ * for @layer and media query ranges, and pin build.cssTarget — see the "Legacy
+ * browser support" section of the README.
  *
  * Exposed as a PostCSS plugin factory:
  *   const { expandLogicalShorthands } = require("@microbit/ui/postcss-legacy-safari");
