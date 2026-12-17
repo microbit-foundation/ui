@@ -165,16 +165,16 @@ After bumping the `@microbit/ui` version:
    and retranslated `ui.*` strings ship (otherwise they fall back to English,
    or stay missing).
 
-## Legacy browser support (Safari < 16) — temporary
+## Legacy browser support (Safari < 16.4) — temporary
 
-Panda's output uses two things Safari below 15 mishandles, and react-aria calls
+Panda's output uses CSS that Safari below 16.4 mishandles, and react-aria calls
 built-ins that Safari below 16 lacks. If an app must support that far back
 (e.g. Safari 14.1 web views), add the app-side wiring below. **All of it is meant to be deleted once the app's support floor rises
 past these browsers** — it is wired up entirely by the consuming app, in its
 build config and entry module, never in shipped component source. This package's own Storybook does _not_ use
 any of it (it targets modern browsers, where these work natively).
 
-Three concerns:
+Four concerns:
 
 1. **`@layer`** — Safari < 15.4 drops `@layer` blocks wholesale, leaving the
    app unstyled. Flatten them with `@csstools/postcss-cascade-layers` (which
@@ -185,7 +185,13 @@ Three concerns:
    longhands, both work). Panda emits these shorthands for its px/py/mx/my
    utilities, so most token spacing collapses. Expand them to longhands with
    this package's `postcss-legacy-safari` plugin (kept logical, so RTL flips).
-3. **Missing built-ins** — `build.target` lowers syntax but never adds
+3. **Media query ranges** — Panda emits breakpoints as `(width < 62rem)`,
+   which Safari < 16.4 and Chrome < 104 drop. The minifier's own lowering
+   isn't enough: it turns `<` into `not (min-width: 62rem)`, which those
+   browsers drop too, so `hideBelow` and the `*Down`/`*Only`/`*To*` conditions
+   never apply. Rewrite them to `max-width` with
+   `@csstools/postcss-media-minmax` before the minifier sees them.
+4. **Missing built-ins** — `build.target` lowers syntax but never adds
    built-ins such as `AbortSignal.timeout`, without which a dialog that focuses
    a text input opens invisibly on touch devices. This isn't only Safari: the
    same calls fail in Chrome below 103 and Firefox below 100. Import this
@@ -194,11 +200,11 @@ Three concerns:
    another.
 
 ```bash
-npm i -D @csstools/postcss-cascade-layers
+npm i -D @csstools/postcss-cascade-layers @csstools/postcss-media-minmax
 ```
 
 ```js
-// postcss.config.cjs — the two legacy plugins run AFTER Panda's (step 4), so
+// postcss.config.cjs — the legacy plugins run AFTER Panda's (step 4), so
 // switch that config to array form:
 const {
   expandLogicalShorthands,
@@ -208,6 +214,7 @@ module.exports = {
   plugins: [
     require("@pandacss/dev/postcss")(),
     expandLogicalShorthands(),
+    require("@csstools/postcss-media-minmax"),
     require("@csstools/postcss-cascade-layers"),
   ],
 };
@@ -233,7 +240,7 @@ import "@microbit/ui/polyfills";
 ```
 
 To drop it all: raise `BUILD_TARGETS`/`browserslist` past the affected
-browsers, then remove the two PostCSS plugins and the polyfills import (and this
+browsers, then remove the three legacy PostCSS plugins and the polyfills import (and this
 package's `postcss-legacy-safari` and `polyfills` exports).
 
 RTL is fine at this floor, with one thing to know. Panda's `_rtl` condition
