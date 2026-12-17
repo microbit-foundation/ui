@@ -190,6 +190,8 @@ Three concerns:
    a text input opens invisibly on touch devices. This isn't only Safari: the
    same calls fail in Chrome below 103 and Firefox below 100. Import this
    package's `polyfills`, which covers what our dependencies use.
+   CI runs `npm run check:browser-apis` to catch a dependency update that needs
+   another.
 
 ```bash
 npm i -D @csstools/postcss-cascade-layers
