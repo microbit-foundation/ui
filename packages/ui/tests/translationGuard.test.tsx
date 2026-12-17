@@ -38,7 +38,7 @@ const translate = () => {
 // An optional icon inserted before bare text: React inserts it before the
 // text node, which the translator has replaced.
 const Label = ({ icon }: { icon: boolean }) => (
-  <p>
+  <p className="label label--md">
     {icon ? <span>*</span> : null}
     {"Save"}
   </p>
@@ -83,10 +83,31 @@ it("appends a node React would insert before a translated one", () => {
   expect(error).toMatchObject({
     name: "TranslationGuardError",
     method: "insertBefore",
+    location: "div > p.label.label--md",
     translated: true,
     documentLang: "fr",
   });
-  expect(error.message).toContain("insertBefore");
+  expect(error.message).toBe(
+    "Page translator DOM conflict in insertBefore at div > p.label.label--md (translated: true, lang: fr)",
+  );
+});
+
+it("reports the location as tags and classes, three levels deep", () => {
+  const onFire = vi.fn();
+  uninstall = installTranslationGuard(onFire);
+  const Nested = ({ show }: { show: boolean }) => (
+    <section className="page">
+      <div className="card" data-testid="student-Alice">
+        <Notice show={show} />
+      </div>
+    </section>
+  );
+  const { rerender } = render(<Nested show />);
+  translate();
+  rerender(<Nested show={false} />);
+  expect(onFire).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ location: "section.page > div.card > p" }),
+  );
 });
 
 it("skips removing a node a translator has replaced", () => {

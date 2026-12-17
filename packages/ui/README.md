@@ -132,7 +132,9 @@ node_modules/@microbit/ui/lang/ui.fr.json --ast --out-file ...` (multiple
    Google Translate replace text nodes, and React then crashes with
    `NotFoundError` when it removes one or inserts before one. The guard
    skips or appends instead, and passes a `TranslationGuardError` to its
-   callback for the app to report however it reports other errors. Call it
+   callback for the app to report however it reports other errors. The
+   stack only shows React, so the error's message says where in the page
+   it happened, as tags and classes (`div.card > p.text`). Call it
    at startup if the logger exists by then:
 
    ```ts
