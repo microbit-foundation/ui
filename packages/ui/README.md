@@ -165,16 +165,16 @@ After bumping the `@microbit/ui` version:
    and retranslated `ui.*` strings ship (otherwise they fall back to English,
    or stay missing).
 
-## Legacy browser support (Safari < 15) — temporary
+## Legacy browser support (Safari < 16) — temporary
 
-Panda's output uses two things Safari below 15 mishandles. If an app must
-support that far back (e.g. Safari 14.1 web views), add the app-side wiring
-below. **All of it is meant to be deleted once the app's support floor rises
-past these browsers** — it lives entirely in the consuming app's build config,
-never in shipped component source. This package's own Storybook does _not_ use
+Panda's output uses two things Safari below 15 mishandles, and react-aria calls
+built-ins that Safari below 16 lacks. If an app must support that far back
+(e.g. Safari 14.1 web views), add the app-side wiring below. **All of it is meant to be deleted once the app's support floor rises
+past these browsers** — it is wired up entirely by the consuming app, in its
+build config and entry module, never in shipped component source. This package's own Storybook does _not_ use
 any of it (it targets modern browsers, where these work natively).
 
-Two concerns:
+Three concerns:
 
 1. **`@layer`** — Safari < 15.4 drops `@layer` blocks wholesale, leaving the
    app unstyled. Flatten them with `@csstools/postcss-cascade-layers` (which
@@ -185,6 +185,11 @@ Two concerns:
    longhands, both work). Panda emits these shorthands for its px/py/mx/my
    utilities, so most token spacing collapses. Expand them to longhands with
    this package's `postcss-legacy-safari` plugin (kept logical, so RTL flips).
+3. **Missing built-ins** — `build.target` lowers syntax but never adds
+   built-ins such as `AbortSignal.timeout`, without which a dialog that focuses
+   a text input opens invisibly on touch devices. This isn't only Safari: the
+   same calls fail in Chrome below 103 and Firefox below 100. Import this
+   package's `polyfills`, which covers what our dependencies use.
 
 ```bash
 npm i -D @csstools/postcss-cascade-layers
@@ -219,9 +224,15 @@ build: {
 },
 ```
 
+```ts
+// The app's entry module, before every other import, as dependencies may call
+// the built-ins while they initialise.
+import "@microbit/ui/polyfills";
+```
+
 To drop it all: raise `BUILD_TARGETS`/`browserslist` past the affected
-browsers, then remove the two PostCSS plugins (and this package's
-`postcss-legacy-safari` export).
+browsers, then remove the two PostCSS plugins and the polyfills import (and this
+package's `postcss-legacy-safari` and `polyfills` exports).
 
 RTL is fine at this floor, with one thing to know. Panda's `_rtl` condition
 emits `:where([dir=rtl], :dir(rtl))`, and `:dir()` is Safari 16.4. At the

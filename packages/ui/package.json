@@ -15,6 +15,7 @@
     "./base-tokens": "./src/base-tokens.ts",
     "./dense-preset": "./src/dense-preset.ts",
     "./messages": "./src/messages.ts",
+    "./polyfills": "./src/polyfills.ts",
     "./postcss-legacy-safari": "./postcss-legacy-safari.cjs",
     "./reset.css": "./reset.css",
     "./lang/*": "./lang/*"
@@ -27,7 +28,9 @@
     "README.md",
     "LICENSE.md"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/polyfills.ts"
+  ],
   "scripts": {
     "panda": "panda codegen",
     "typecheck": "npm run panda && tsc --noEmit",
