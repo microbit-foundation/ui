@@ -188,7 +188,7 @@ const ProjectCardActions = ({
             color: "brand.600",
             zIndex: 1,
             borderColor: "gray.500",
-            _hover: { backgroundColor: "blackAlpha.50" },
+            _hover: { backgroundColor: "fill.transparentHover" },
             borderEndEndRadius: "md",
             h: "60px",
           }}

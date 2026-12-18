@@ -62,7 +62,7 @@ export const splitView = defineSlotRecipe({
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      bg: "gray.100",
+      bg: "fill.neutral",
       color: "blackAlpha.800",
       touchAction: "none",
       outline: "none",
@@ -70,8 +70,8 @@ export const splitView = defineSlotRecipe({
       transitionDuration: "ultra-fast",
       transitionTimingFunction: "ease-in",
       // The neutral button's ladder.
-      _hover: { bg: "gray.300" },
-      _active: { bg: "gray.350" },
+      _hover: { bg: "fill.neutralHover" },
+      _active: { bg: "fill.neutralActive" },
       "&[data-orientation=vertical]": {
         width: "2.5",
         cursor: "col-resize",
