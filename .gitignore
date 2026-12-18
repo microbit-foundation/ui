@@ -15,6 +15,9 @@ styled-system.css
 # Storybook build output
 storybook-static
 
+# Per-stack role values (private brand values; see apps/storybook/bin/role-values.mjs)
+apps/storybook/generated
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

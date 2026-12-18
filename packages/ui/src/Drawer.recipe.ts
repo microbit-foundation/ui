@@ -12,7 +12,7 @@ import { defineSlotRecipe } from "@pandacss/dev";
  *
  * The panel spans the full viewport height, so like the full-size dialog it
  * pads by the safe-area insets and paints the status-bar strip with the
- * brand `statusBarBg` gradient. The inline inset is applied per placement,
+ * `surface.statusBar` gradient. The inline inset is applied per placement,
  * since only the screen edge the drawer touches needs it, and uses the
  * nav-side safe-area tokens (README: CSS-variable contract) so content can
  * flow under a camera cutout.
@@ -32,7 +32,7 @@ export const drawer = defineSlotRecipe({
       inset: 0,
       w: "100%",
       h: "100%",
-      bg: "blackAlpha.600",
+      bg: "surface.overlay",
       zIndex: "modal",
       opacity: 1,
       transition: "opacity 0.2s ease-out",
@@ -48,10 +48,10 @@ export const drawer = defineSlotRecipe({
       maxWidth: "xs",
       maxH: "100dvh",
       color: "inherit",
-      // brand colour in the status-bar area, white below (matches the
-      // full-size dialog)
+      // The status-bar surface above the notch, the panel's own surface
+      // below (matches the full-size dialog).
       background:
-        "linear-gradient(to bottom, token(colors.statusBarBg) token(spacing.safeAreaTop), white token(spacing.safeAreaTop))",
+        "linear-gradient(to bottom, token(colors.surface.statusBar) token(spacing.safeAreaTop), token(colors.surface.raised) token(spacing.safeAreaTop))",
       paddingTop: "safeAreaTop",
       paddingBottom: "safeAreaBottom",
       boxShadow: "lg",

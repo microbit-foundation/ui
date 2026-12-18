@@ -8,9 +8,10 @@
  * apply, so the Storybook can be viewed with an app's Panda config. Each stack
  * mirrors the `presets` array of the app's own panda.config.ts (after the
  * shared base preset, which our config always includes). Paths are relative to
- * this package and assume the app repos — including the private brand ones —
- * are checked out as siblings of this repo, with their node_modules installed
- * (the presets import @pandacss/dev).
+ * this package and assume the app repos — including the private brand ones,
+ * and the microbit-org monorepo for classroom and data — are checked out as
+ * siblings of this repo, with their node_modules installed (the presets import
+ * @pandacss/dev).
  *
  * Imported by panda.config.ts, which loads the named stack's presets, and by
  * .storybook/main.ts for the brand font CSS paths.
@@ -47,13 +48,12 @@ export const STACKS: Record<string, PresetStack> = {
   classroom: {
     presets: [
       "../../packages/ui/src/dense-preset.ts",
-      "../../../classroom/src/theme/panda-preset.ts",
+      "../../../microbit-org/apps/classroom/src/theme/panda-preset.ts",
     ],
-    // Plain CSS despite the .scss extension (main.ts reads it as text).
-    fontCss: "../../../classroom/src/styles/fonts/fonts.scss",
+    fontCss: "../../../microbit-org/apps/classroom/src/styles/fonts/fonts.css",
   },
   data: {
-    presets: ["../../../data-microbit-org/src/theme/panda-preset.ts"],
-    fontCss: "../../../data-microbit-org/src/styles/fonts/fonts.css",
+    presets: ["../../../microbit-org/apps/data/src/theme/panda-preset.ts"],
+    fontCss: "../../../microbit-org/apps/data/src/styles/fonts/fonts.css",
   },
 };

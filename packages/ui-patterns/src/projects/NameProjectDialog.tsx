@@ -147,7 +147,6 @@ export const NameProjectDialog = ({
             isRequired
             isInvalid={isEdited && !isValid}
             helperText={helperText}
-            helperTextCss={{ color: "gray.700" }}
             errorMessage={
               <FormattedMessage
                 {...uiPatternsMessage("ui-patterns.project-name-not-empty")}
