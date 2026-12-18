@@ -245,8 +245,8 @@ export const basePreset = definePreset({
         // ON a surface), `border`. The surface/fill split is why the two
         // grey state ladders below are both right — rows on a raised
         // surface hover to 50, a grey button fill hovers to 300.
-        // Rationale and the systems this follows: ui-private
-        // docs/role-tokens.md.
+        // Rationale and the systems this follows: microbit-org
+        // docs/ui/role-tokens.md.
         //
         // Several roles share a value today. That is the point: a dark
         // mode is a second value per role here, and nothing else.
@@ -457,7 +457,7 @@ export const basePreset = definePreset({
         // now hovers its own background (`surface.highlight`), which is
         // why both overriding presets set it equal to `fg`. Kept because
         // dropping it is a visible change in the three apps still on the
-        // default. See ui-private docs/role-tokens.md.
+        // default. See microbit-org docs/ui/role-tokens.md.
         languageDialog: {
           fg: { value: "{colors.brand.500}" },
           fgHover: { value: "{colors.brand.600}" },
@@ -687,7 +687,7 @@ export const basePreset = definePreset({
       // through the gap, and call sites never pick a ring per background.
       // A real outline, so forced-colors modes keep a ring; longhands
       // because Panda resolves tokens per-property. Thickness/contrast
-      // rationale: ui-private docs/a11y-positions.md. Shadows
+      // rationale: microbit-org docs/ui/a11y-positions.md. Shadows
       // preset-base's `focusRing`: our transform replaces theirs, but the
       // values arrays union, so its outside/inside/mixed/none typecheck
       // here. `none` is honoured — the alternative is a permanent un-gated

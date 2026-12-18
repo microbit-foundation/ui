@@ -37,7 +37,7 @@ export const input = defineRecipe({
     // Deliberately below 3:1 — valid while something else visually
     // identifies the field (label, or a ≥3:1 icon/placeholder).
     // Checkbox/Radio keep gray.400: their box IS the identifier.
-    // Rationale: ui-private docs/a11y-positions.md.
+    // Rationale: microbit-org docs/ui/a11y-positions.md.
     borderColor: "border.control",
     bg: "inherit",
     color: "inherit",
