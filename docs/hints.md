@@ -17,6 +17,12 @@ work. Consumption setup and the CSS-variable contract are in
   and style props on `styled()`-factory components (cross-file). For
   data-driven values use inline `style`, with runtime `token()` lookups.
   Verify against the generated CSS, not the rendered page.
+- **Don't test a ternary-initialised variable in a style ternary.** With
+  `const mode = text ? "button" : "icon"`, Panda 2 folds
+  `mode === "icon" ? a : b` to `b`, and `flag ? a : b` (where flag comes
+  from a ternary) to `a`, so the other branch emits no CSS
+  (chakra-ui/panda#4056). Test the original value inline instead:
+  `text ? b : a`.
 - **Utility-named props extract from _any_ capitalised JSX component.**
   Extraction is per-prop-name, not per-component: a custom prop that shares
   a utility's name (e.g. `content`) emits a broken CSS rule. Don't use
@@ -25,10 +31,20 @@ work. Consumption setup and the CSS-variable contract are in
   shorthand (`borderColor: "gray.700 transparent"`) the token name emits
   verbatim — invalid CSS the browser drops. Use per-side longhands, or
   interpolate explicitly (`{colors.gray.700}` in string values).
-- **`styled.tag` requires importing `styled` from `styled-system/jsx`.**
-  The `@microbit/ui` re-export works for `styled(Component)` but Panda
-  doesn't recognise the member-expression form through a re-export: the
-  classes land on the element and no CSS exists for them.
+- **Don't pair a side border shorthand with `borderColor`.**
+  `borderTop="1px solid"` resets the top colour, and Panda doesn't order it
+  relative to a separate `borderColor` utility, so the line is drawn in
+  `currentColor` or the intended colour depending on emit order (v2 changed
+  it). Put the colour in the shorthand
+  (`borderTop="1px solid {colors.gray.200}"`), or use properties that don't
+  overlap (`borderWidth` + `borderStyle` + `borderColor`).
+- **Import the styling helpers from `styled-system`.** Panda matches on the
+  module a helper was imported from, so `css`, `cva`, `sva` and `styled`
+  reached through a re-export extract nothing — the classes land on the
+  element and no CSS exists for them. `@microbit/ui` therefore re-exports
+  none of them, which turns the miss into a compile error. What it does
+  re-export is safe wherever it is used: the pattern components (`Box`,
+  `Flex`, …) extract by component and prop name, not by import site.
 - **Runtime-selected variants need `staticCss` in the preset.** `variant`/
   `size` forwarded as props are invisible to static analysis. If a preset
   adds recipes or variants selected at runtime, extend `staticCss` in the
@@ -44,9 +60,11 @@ work. Consumption setup and the CSS-variable contract are in
 - **Same-property conflicts across separate `css()` calls race on emit
   order.** cx'ing a base class with an override class does not mean the
   override wins; merge into a single `css(base, override)` call so
-  conflicts resolve at merge time. Longhands beat shorthands across calls
-  too. (A `styled()` factory's own props are safe: base, variants and props
-  merge before emitting.)
+  conflicts resolve at merge time. (A `styled()` factory's own props are
+  safe: base, variants and props merge before emitting.) Shorthand against
+  longhand is the exception: Panda sorts atomic rules by how broad the
+  property is, so `paddingTop` beats `padding` across calls whichever was
+  extracted first.
 - **A flat `css` override silences a variant's interaction states.** The
   `utilities` layer beats `recipes` in every state, so overriding a
   property the variant changes on hover/press means restating those states
@@ -166,3 +184,9 @@ work. Consumption setup and the CSS-variable contract are in
   and typechecks don't catch a selector that matches nothing; a story
   rendering the whole component set in each state does (see
   `Forms/Field chrome`).
+- **`storybook/test`'s key presses are simulated and stop at a frame.** They
+  move focus from script, so Tab never enters an iframe and never runs the
+  browser's own focus navigation. Press real keys with `userEvent` from
+  `vitest/browser` instead. It exists only under the test runner, so such a
+  play function does nothing in the Storybook UI (see the iframe stories in
+  `Modal.stories.tsx`).

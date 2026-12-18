@@ -21,6 +21,7 @@ import { menu } from "styled-system/recipes";
 import { SystemStyleObject } from "styled-system/types";
 import { Icon } from "./Icon";
 import { useOverlayCloseRegistrar } from "./SharedUIProvider";
+import { TextWrap } from "./TextWrap";
 
 export interface MenuTriggerProps {
   /** Called when the menu opens. */
@@ -143,14 +144,10 @@ export const MenuItem = ({
       className={cx(slots.item, cssProp ? css(cssProp) : undefined, className)}
       {...rest}
     >
-      {icon ? (
-        <>
-          <span className={slots.icon}>{icon}</span>
-          <span className={slots.label}>{children}</span>
-        </>
-      ) : (
-        children
-      )}
+      {icon ? <span className={slots.icon}>{icon}</span> : null}
+      {/* Always the same span, so toggling the icon never moves the
+          children; with no icon it lays them out as if unwrapped. */}
+      <TextWrap className={icon ? slots.label : undefined}>{children}</TextWrap>
     </RACMenuItem>
   );
 };
@@ -227,6 +224,9 @@ export const MenuOptionGroup = (props: MenuOptionGroupProps) => {
       {title != null && (
         <RACHeader className={slots.groupTitle}>{title}</RACHeader>
       )}
+      {/* Collection items, never text; a wrapper would truncate the
+          collection (see docs/hints.md). */}
+      {/* eslint-disable-next-line microbit/translation-safe-text */}
       {children}
     </RACMenuSection>
   );

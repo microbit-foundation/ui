@@ -28,6 +28,25 @@ blocks.
   pass a narrowed set where landing a user in a language silently would be
   wrong (e.g. incomplete native-app translations).
 
+- **Project components** — the building blocks of a "my projects" page:
+  `ProjectCard`, the selection toolbar, search and sort controls, the
+  name dialog, and `useProjectActions` for the rename, duplicate and
+  delete flows behind them (the delete confirmation is `@microbit/ui`'s
+  `ConfirmDialog`). Page layout and the grid stay app-side; see the
+  "Projects/Page example" story for a composition.
+
+- **Error views** — the full-page fallbacks every app carries.
+  `UnexpectedErrorPage` says an unexpected error occurred, links to the
+  app's support site, offers a reload, and shows an optional error
+  reference (the Sentry event id) so a support request can be matched to
+  the report. `NotFoundPage` is the unknown-URL page with a link home.
+  Both sit on `ErrorPage`, the shared layout, which apps can use for their
+  own cases. `ErrorBoundary` catches render errors below it and renders a
+  fallback you supply; its `onError` callback is where the app reports the
+  error and can return the reference for the fallback to show. Route-level
+  `errorElement`s stay app-side (they need react-router's `useRouteError`)
+  and render the same views.
+
 (`<html lang>` needs nothing from this package: `@microbit/ui`'s
 `SharedUIProvider` keeps it in step with the locale automatically.)
 
@@ -39,11 +58,10 @@ and style-extracted by the consuming app's build. Set up `@microbit/ui` first
 [README](../ui/README.md)), then:
 
 1. Install the package. `@microbit/ui` is a peer dependency, so both must be
-   installed; keep them upgraded together. The peer range is deliberately
-   `*`: it is the one range npm accepts both for the published prerelease
-   versions (a normal semver range refuses to match another package's
-   prereleases) and for the in-repo workspace copy, which sits at `0.0.0`.
-   Apps pin exact versions anyway. `react-icons` and `react-intl` are peers
+   installed; keep them upgraded together. The peer range tracks the
+   `@microbit/ui` minor this release was built against — a caret on a `0.x`
+   version pins the minor, so each new `@microbit/ui` minor needs a matching
+   `@microbit/ui-patterns` release. `react-icons` and `react-intl` are peers
    too, matching `@microbit/ui`'s expectations.
 2. Add this package's sources to your Panda `include`, alongside the
    `@microbit/ui` glob:
@@ -80,7 +98,7 @@ npm run storybook
 
 ## Releases
 
-Create a GitHub release with a tag of the form `ui-patterns-vX.Y.Z`
+Publish a GitHub release with a tag of the form `ui-patterns-vX.Y.Z`
 (e.g. `ui-patterns-v0.1.0-alpha.1`). The build workflow routes the release to
 this package by the tag prefix and publishes it. This package is versioned
 independently of `@microbit/ui`.

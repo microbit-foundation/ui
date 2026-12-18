@@ -1,38 +1,137 @@
 {
+  "ui-patterns.clear-action": {
+    "defaultMessage": "Esborra"
+  },
+  "ui-patterns.copied-feedback": {
+    "defaultMessage": "Copiat"
+  },
+  "ui-patterns.copy-error-reference-action": {
+    "defaultMessage": "Copia la referència de l'error"
+  },
+  "ui-patterns.delete-project-action": {
+    "defaultMessage": "{count, plural, one {Esborra} other {Esborra {count} projectes}}"
+  },
+  "ui-patterns.delete-project-confirm-heading": {
+    "defaultMessage": "Confirma l'eliminació del projecte"
+  },
+  "ui-patterns.delete-project-confirm-text": {
+    "defaultMessage": "Estàs segur que vols suprimir el projecte \"{project}\"?"
+  },
+  "ui-patterns.delete-projects-confirm-heading": {
+    "defaultMessage": "Confirma l'eliminació del projecte"
+  },
+  "ui-patterns.delete-projects-confirm-text": {
+    "defaultMessage": "Estàs segur que vols eliminar {numProjects, plural, one {# projecte} other {# projectes}}?"
+  },
+  "ui-patterns.duplicate-project-action": {
+    "defaultMessage": "Duplica"
+  },
+  "ui-patterns.duplicate-project-heading": {
+    "defaultMessage": "Duplicar el projecte"
+  },
+  "ui-patterns.error-reference": {
+    "defaultMessage": "Referència de l'error: {id}"
+  },
   "ui-patterns.help-translate": {
-    "defaultMessage": "Ajuda a traduir",
-    "description": "Language dialog link to the translation project"
+    "defaultMessage": "Ajuda a traduir"
   },
   "ui-patterns.language": {
-    "defaultMessage": "Idioma",
-    "description": "Language dialog title"
+    "defaultMessage": "Idioma"
   },
   "ui-patterns.language-fully-supported-heading": {
-    "defaultMessage": "Completament compatible",
-    "description": "Fully supported languages heading text"
+    "defaultMessage": "Completament compatible"
   },
   "ui-patterns.language-partially-supported-heading": {
-    "defaultMessage": "Parcialment compatible",
-    "description": "Partially supported languages heading text"
+    "defaultMessage": "Parcialment compatible"
   },
   "ui-patterns.language-preview-notice": {
-    "defaultMessage": "* These languages are an early preview of in-progress translations.",
-    "description": "Language dialog footnote shown when preview languages are listed"
+    "defaultMessage": "* Aquests idiomes són una vista prèvia de les traduccions en curs."
   },
   "ui-patterns.language-support-checked": {
-    "defaultMessage": "Compatible",
-    "description": "Aria label for ticked checkbox for language support"
+    "defaultMessage": "Compatible"
   },
   "ui-patterns.language-support-unchecked": {
-    "defaultMessage": "Incompatible",
-    "description": "Aria label for unticked checkbox for language support"
+    "defaultMessage": "Incompatible"
   },
   "ui-patterns.language-supported-for": {
-    "defaultMessage": "Traduccions compatibles per a:",
-    "description": "Text introducing the list of translated products for a given language"
+    "defaultMessage": "Traduccions compatibles per a:"
   },
   "ui-patterns.language-toast-title": {
-    "defaultMessage": "L'idioma no està disponible totalment",
-    "description": "Language support toast notification title"
+    "defaultMessage": "L'idioma no està disponible totalment"
+  },
+  "ui-patterns.name-label": {
+    "defaultMessage": "Nom"
+  },
+  "ui-patterns.name-project-heading": {
+    "defaultMessage": "Anomena el teu projecte"
+  },
+  "ui-patterns.not-found-home-link": {
+    "defaultMessage": "Vés a la pàgina d'inici"
+  },
+  "ui-patterns.not-found-title": {
+    "defaultMessage": "No s'ha trobat la pàgina"
+  },
+  "ui-patterns.open-project-action": {
+    "defaultMessage": "Obert"
+  },
+  "ui-patterns.play-video": {
+    "defaultMessage": "Reprodueix el vídeo: {title}"
+  },
+  "ui-patterns.project-menu-label": {
+    "defaultMessage": "Menú d'accions {name}"
+  },
+  "ui-patterns.project-name-not-empty": {
+    "defaultMessage": "El nom del projecte no pot estar buit"
+  },
+  "ui-patterns.reload-action": {
+    "defaultMessage": "Fes clic per tornar a carregar la pàgina"
+  },
+  "ui-patterns.rename-project-action": {
+    "defaultMessage": "Reanomena"
+  },
+  "ui-patterns.rename-project-heading": {
+    "defaultMessage": "Reanomena el projecte"
+  },
+  "ui-patterns.search": {
+    "defaultMessage": "Cerca"
+  },
+  "ui-patterns.select-project-action": {
+    "defaultMessage": "Selecciona {name}"
+  },
+  "ui-patterns.selection-actions-group": {
+    "defaultMessage": "Selecció d'accions"
+  },
+  "ui-patterns.skip-to-toolbar-action": {
+    "defaultMessage": "Salta a la barra d'eines"
+  },
+  "ui-patterns.sort-option-last-modified": {
+    "defaultMessage": "Darrer modificat"
+  },
+  "ui-patterns.sort-option-name": {
+    "defaultMessage": "Nom"
+  },
+  "ui-patterns.sort-option-relevance": {
+    "defaultMessage": "Rellevància"
+  },
+  "ui-patterns.sort-order-ascending-label": {
+    "defaultMessage": "Ordre ascendent"
+  },
+  "ui-patterns.sort-order-descending-label": {
+    "defaultMessage": "Ordre descendent"
+  },
+  "ui-patterns.sort-projects-label": {
+    "defaultMessage": "Ordena els projectes"
+  },
+  "ui-patterns.support-request": {
+    "defaultMessage": "Si us plau, considera<link>fer una sol·licitud d'assistència</link>."
+  },
+  "ui-patterns.timestamp-now": {
+    "defaultMessage": "ara"
+  },
+  "ui-patterns.timestamp-seconds": {
+    "defaultMessage": "fa uns segons"
+  },
+  "ui-patterns.unexpected-error-title": {
+    "defaultMessage": "S'ha produït un error inesperat"
   }
 }

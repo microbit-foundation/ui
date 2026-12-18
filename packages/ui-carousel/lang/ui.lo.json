@@ -1,0 +1,14 @@
+{
+  "ui-carousel.next": {
+    "defaultMessage": "ຕໍ່ໄປ\n"
+  },
+  "ui-carousel.role": {
+    "defaultMessage": "ຮູບແບບເລື່ອນຮູບ"
+  },
+  "ui-carousel.slide-label": {
+    "defaultMessage": "{slideNum} ຂອງ {totalSlides}"
+  },
+  "ui-carousel.slide-role": {
+    "defaultMessage": "ສະໄລ້"
+  }
+}

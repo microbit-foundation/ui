@@ -1,38 +1,41 @@
 {
-  "ui-patterns.help-translate": {
-    "defaultMessage": "Help translate",
-    "description": "Language dialog link to the translation project"
+  "ui-patterns.copied-feedback": {
+    "defaultMessage": "Copïwyd"
   },
   "ui-patterns.language": {
-    "defaultMessage": "Iaith",
-    "description": "Language dialog title"
+    "defaultMessage": "Iaith"
   },
   "ui-patterns.language-fully-supported-heading": {
-    "defaultMessage": "Wedi'u cefnogi'n llawn",
-    "description": "Fully supported languages heading text"
+    "defaultMessage": "Wedi'u cefnogi'n llawn"
   },
   "ui-patterns.language-partially-supported-heading": {
-    "defaultMessage": "Wedi'u cefnogi'n rhannol",
-    "description": "Partially supported languages heading text"
-  },
-  "ui-patterns.language-preview-notice": {
-    "defaultMessage": "* These languages are an early preview of in-progress translations.",
-    "description": "Language dialog footnote shown when preview languages are listed"
+    "defaultMessage": "Wedi'u cefnogi'n rhannol"
   },
   "ui-patterns.language-support-checked": {
-    "defaultMessage": "cefnogi",
-    "description": "Aria label for ticked checkbox for language support"
+    "defaultMessage": "cefnogi"
   },
   "ui-patterns.language-support-unchecked": {
-    "defaultMessage": "heb gefnogaeth",
-    "description": "Aria label for unticked checkbox for language support"
+    "defaultMessage": "heb gefnogaeth"
   },
   "ui-patterns.language-supported-for": {
-    "defaultMessage": "Cyfieithiadau a gefnogir ar gyfer:",
-    "description": "Text introducing the list of translated products for a given language"
+    "defaultMessage": "Cyfieithiadau a gefnogir ar gyfer:"
   },
   "ui-patterns.language-toast-title": {
-    "defaultMessage": "Iaith heb ei chefnogi'n llawn",
-    "description": "Language support toast notification title"
+    "defaultMessage": "Iaith heb ei chefnogi'n llawn"
+  },
+  "ui-patterns.not-found-home-link": {
+    "defaultMessage": "Mynd i'r hafan"
+  },
+  "ui-patterns.not-found-title": {
+    "defaultMessage": "Tudalen heb ei chanfod"
+  },
+  "ui-patterns.reload-action": {
+    "defaultMessage": "Cliciwch i ail-lwytho'r dudalen"
+  },
+  "ui-patterns.search": {
+    "defaultMessage": "Chwilio"
+  },
+  "ui-patterns.support-request": {
+    "defaultMessage": "Ystyriwch <link>gwneud cais am gymorth</link>."
   }
 }

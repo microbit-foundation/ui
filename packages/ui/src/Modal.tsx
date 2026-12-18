@@ -9,6 +9,8 @@ import {
   ReactNode,
   RefObject,
   useContext,
+  useEffect,
+  useRef,
 } from "react";
 import {
   Button as RACButton,
@@ -27,6 +29,268 @@ import { CloseIcon } from "./CloseIcon";
 import { dataAttrs } from "./data-attrs";
 import { uiMessage } from "./messages";
 import { UnmountCallback } from "./UnmountCallback";
+
+// react-aria's tabbable selector, which it doesn't export. It special-cases
+// radio groups (only the checked radio is tabbable) where this doesn't — an
+// acceptable divergence for the shim below, whose worst case on a miss is
+// standing aside and leaving the keystroke to FocusScope, as without it.
+const TABBABLE_SELECTOR = [
+  "input:not([disabled]):not([type=hidden])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "button:not([disabled])",
+  "a[href]",
+  "area[href]",
+  "summary",
+  "iframe",
+  "object",
+  "embed",
+  "audio[controls]",
+  "video[controls]",
+  "[contenteditable]:not([contenteditable^='false'])",
+  "[tabindex]:not([disabled])",
+]
+  .map((s) => `${s}:not([hidden]):not([tabindex='-1'])`)
+  .join(",");
+
+const isTabbable = (element: Element) =>
+  !element.closest("[inert]") &&
+  (element.checkVisibility?.({ visibilityProperty: true }) ?? true);
+
+const guardAttribute = "data-focus-guard";
+
+// react-aria's marker for elements that focus may move to from inside a
+// containing FocusScope. It is not exported; a test pins the behaviour.
+const topLayerAttribute = "data-react-aria-top-layer";
+
+/**
+ * Tab handling for iframes in the dialog, which react-aria's focus
+ * containment gets wrong: FocusScope re-implements Tab as a synchronous
+ * programmatic focus of the next tabbable element. For an iframe that
+ * focuses the frame and nothing in it, an extra tab stop with no focus
+ * indicator, and Firefox silently drops the call for a cross-origin frame
+ * made during key event dispatch, so the keystroke appears to do nothing.
+ *
+ * This capture-phase listener (which runs before FocusScope's bubble-phase
+ * one) claims the keystroke whenever the element Tab would move to is an
+ * iframe. Where the frame is next in document order it leaves the move to
+ * the browser, which goes straight to the first or last control inside.
+ * Where reaching the frame means wrapping round the dialog, the browser
+ * left to itself would leave the page, so the shim first moves focus to a
+ * guard at the far end of the dialog and the browser's Tab carries on from
+ * there. Its key handler never focuses a frame from script, which Firefox
+ * would drop. Every other Tab is left to FocusScope.
+ */
+const IframeTabShim = ({
+  containerRef,
+}: {
+  containerRef: RefObject<HTMLElement | null>;
+}) => {
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) {
+      return;
+    }
+    const doc = container.ownerDocument;
+    const tabbables = () =>
+      Array.from(
+        container.querySelectorAll<HTMLElement>(TABBABLE_SELECTOR),
+      ).filter((el) => isTabbable(el) && !el.hasAttribute(guardAttribute));
+    const guards = () =>
+      Array.from(
+        container.querySelectorAll<HTMLElement>(`[${guardAttribute}]`),
+      );
+    // Set while this page focuses a guard itself, as distinct from the
+    // browser's Tab landing on one.
+    let launching = false;
+
+    // A frame after an element in the dialog loses focus, FocusScope pulls
+    // focus back to it unless the active element is still in the dialog.
+    // Firefox updates the active element late when focus moves into a
+    // cross-site frame, which runs in another process, whether by its own
+    // Tab or by a click. Caught in that gap, FocusScope refocuses the
+    // control while the frame goes on to take focus, and Firefox is left
+    // sending key presses to this page with the frame's control focused:
+    // typing and Tab then do nothing.
+    //
+    // Nothing says where focus is going when it leaves, so FocusScope's
+    // check is suspended for every loss of focus to somewhere outside this
+    // page's elements: react-aria exempts focus inside an element carrying
+    // this attribute, and the root carries it until the check has run. That
+    // check also recovers focus dropped on the body, so the shim does that
+    // part itself once it is clear that focus did not go to a frame.
+    const root = doc.documentElement;
+    let suspended = false;
+    let focusChanges = 0;
+    const resumeContainment = () => {
+      if (suspended) {
+        suspended = false;
+        root.removeAttribute(topLayerAttribute);
+      }
+    };
+    // FocusScope requests its check from the same focus change, so it runs
+    // in the first frame after it.
+    const suspendContainmentForCheck = () => {
+      const focusChange = ++focusChanges;
+      suspended = true;
+      root.setAttribute(topLayerAttribute, "true");
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (focusChange === focusChanges) {
+            resumeContainment();
+          }
+        }),
+      );
+    };
+    // Focus entering a frame blurs the window; focus dropped on the body
+    // does not. The blur can trail the focus change by several
+    // milliseconds, so the decision waits well past that.
+    let leftPage = false;
+    let restoreTimeout: ReturnType<typeof setTimeout> | undefined;
+    const onWindowBlur = () => {
+      leftPage = true;
+    };
+    const restoreIfDropped = (from: HTMLElement) => {
+      const active = doc.activeElement;
+      if (leftPage || (active && active !== doc.body)) {
+        return;
+      }
+      if (from.isConnected) {
+        from.focus();
+      }
+      if (!container.contains(doc.activeElement)) {
+        container
+          .querySelector<HTMLElement>("[role='dialog'], [role='alertdialog']")
+          ?.focus();
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.key !== "Tab" ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.isComposing
+      ) {
+        return;
+      }
+      const active = doc.activeElement;
+      if (!active || !container.contains(active)) {
+        return;
+      }
+      // Placed by document order, as FocusScope does, because focus need not
+      // be on a tab stop: it is on the dialog itself once that has opened,
+      // and after a click on its content.
+      const all = tabbables();
+      const onward = all.filter(
+        (el) =>
+          active.compareDocumentPosition(el) &
+          (e.shiftKey
+            ? Node.DOCUMENT_POSITION_PRECEDING
+            : Node.DOCUMENT_POSITION_FOLLOWING),
+      );
+      const wraps = onward.length === 0;
+      const candidates = wraps ? all : onward;
+      const target = candidates[e.shiftKey ? candidates.length - 1 : 0];
+      if (!(target instanceof HTMLIFrameElement)) {
+        return;
+      }
+      // Keep FocusScope's own document-level handler from acting.
+      e.stopImmediatePropagation();
+      if (wraps) {
+        // Start the browser's own Tab from the guard at the far end, so it
+        // carries on to the first or last control inside the frame.
+        const guard = guards().find(
+          (g) =>
+            g.getAttribute(guardAttribute) === (e.shiftKey ? "end" : "start"),
+        );
+        launching = true;
+        guard?.focus({ preventScroll: true });
+        launching = false;
+      }
+    };
+
+    // Key presses inside a frame never reach this page, so Tab from a
+    // frame's last control, with the frame last in the dialog, would leave
+    // for the browser's own controls. While focus is in a frame the guards
+    // at either end of the dialog become tab stops to catch that, and send
+    // focus round to the other end. They are tab stops only then: at other
+    // times they would be an extra stop on the way in from the browser's
+    // controls.
+    const setGuardsTabbable = (tabbable: boolean) => {
+      for (const guard of guards()) {
+        guard.tabIndex = tabbable ? 0 : -1;
+      }
+    };
+    // Chromium also tells this page when focus enters a frame (a focus on
+    // the frame element); Firefox only says that the previous control lost
+    // focus, and for a frame in another process names the frame as the
+    // active element some time after that. Until then focus is nowhere in
+    // the dialog, so the check is repeated while that holds.
+    let armTimeout: ReturnType<typeof setTimeout> | undefined;
+    const armIfInFrame = (retries: number) => {
+      const active = doc.activeElement;
+      if (active instanceof HTMLIFrameElement && container.contains(active)) {
+        setGuardsTabbable(true);
+      } else if (retries > 0 && !container.contains(active)) {
+        armTimeout = setTimeout(() => armIfInFrame(retries - 1), 50);
+      }
+    };
+    const onFocusOut = (e: FocusEvent) => {
+      if (e.relatedTarget === null) {
+        suspendContainmentForCheck();
+        leftPage = false;
+        clearTimeout(restoreTimeout);
+        const from = e.target as HTMLElement;
+        restoreTimeout = setTimeout(() => restoreIfDropped(from), 100);
+      }
+      clearTimeout(armTimeout);
+      armTimeout = setTimeout(() => armIfInFrame(5));
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      const target = e.target as HTMLElement;
+      if (target instanceof HTMLIFrameElement) {
+        setGuardsTabbable(true);
+        return;
+      }
+      setGuardsTabbable(false);
+      const position = target.getAttribute(guardAttribute);
+      if (position && !launching) {
+        // The other end is itself a frame where that is the dialog's only
+        // tab stop, or there is one at each end. The browser's Tab has
+        // been spent reaching the guard, so the frame element gets focus:
+        // one stop on the frame before the next Tab enters it.
+        const all = tabbables();
+        (position === "end" ? all[0] : all[all.length - 1])?.focus();
+      }
+    };
+
+    doc.addEventListener("keydown", onKeyDown, true);
+    container.addEventListener("focusin", onFocusIn);
+    container.addEventListener("focusout", onFocusOut);
+    doc.defaultView?.addEventListener("blur", onWindowBlur);
+    return () => {
+      clearTimeout(armTimeout);
+      clearTimeout(restoreTimeout);
+      resumeContainment();
+      doc.defaultView?.removeEventListener("blur", onWindowBlur);
+      container.removeEventListener("focusout", onFocusOut);
+      doc.removeEventListener("keydown", onKeyDown, true);
+      container.removeEventListener("focusin", onFocusIn);
+    };
+  }, [containerRef]);
+  return null;
+};
+
+const FocusGuard = ({ position }: { position: "start" | "end" }) => (
+  <span
+    {...{ [guardAttribute]: position }}
+    tabIndex={-1}
+    aria-hidden="true"
+    style={{ outline: "none" }}
+  />
+);
 
 type DialogSlots = ReturnType<typeof dialog>;
 
@@ -85,7 +349,7 @@ export interface ModalOwnProps {
    * Element to focus when the dialog closes, instead of the element that was
    * focused when it opened.
    */
-  finalFocusRef?: RefObject<HTMLElement>;
+  finalFocusRef?: RefObject<HTMLElement | null>;
   /**
    * Accessible name for dialogs without a ModalHeader (which otherwise
    * provides the label). One of the two is required — react-aria warns in
@@ -163,6 +427,7 @@ export const Modal = ({
   // prop over the context, and so do we for the close function.
   const triggerState = useContext(OverlayTriggerStateContext);
   const close = onClose ?? (() => triggerState?.close());
+  const contentRef = useRef<HTMLDivElement>(null);
   const dataProps = dataAttrs(rest);
   const slots = dialog({ size, centered: isCentered });
   const motionlessClass = motionless
@@ -205,6 +470,7 @@ export const Modal = ({
       <UnmountCallback callback={handleUnmount} />
       <RACModal
         {...dataProps}
+        ref={contentRef}
         style={contentStyle}
         className={cx(
           slots.content,
@@ -213,9 +479,12 @@ export const Modal = ({
         )}
       >
         <Dialog role={role} aria-label={ariaLabel} className={slots.inner}>
+          <IframeTabShim containerRef={contentRef} />
+          <FocusGuard position="start" />
           <SlotContext.Provider value={{ slots, onClose: close }}>
             {children}
           </SlotContext.Provider>
+          <FocusGuard position="end" />
         </Dialog>
       </RACModal>
     </ModalOverlay>

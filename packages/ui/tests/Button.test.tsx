@@ -7,6 +7,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { IntlProvider } from "react-intl";
 import { afterEach, expect, it } from "vitest";
 import { Button } from "../src";
+import { renderTranslated } from "./simulate-translation";
 
 afterEach(cleanup);
 
@@ -42,4 +43,29 @@ it("isLoading keeps the label in the layout so the button holds its size", () =>
   const button = screen.getByRole("button", { name: /Save/ });
   expect(button.textContent).toContain("Save");
   expect(button.textContent).toContain("icon");
+});
+
+it("survives a page translator while startIcon and endIcon toggle", () => {
+  const icon = <span>i</span>;
+  expect(() =>
+    renderTranslated(
+      <Button>Save</Button>,
+      <Button startIcon={icon}>Save</Button>,
+      <Button startIcon={icon} endIcon={icon}>
+        Save
+      </Button>,
+      <Button>Save</Button>,
+    ),
+  ).not.toThrow();
+});
+
+it("survives a page translator while isLoading toggles", () => {
+  const container = renderTranslated(
+    <Button startIcon={<span>i</span>}>Save</Button>,
+    <Button startIcon={<span>i</span>} isLoading>
+      Save
+    </Button>,
+    <Button startIcon={<span>i</span>}>Save</Button>,
+  );
+  expect(container.querySelector("button")!.textContent).toContain("[Save]");
 });

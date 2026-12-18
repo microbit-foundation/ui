@@ -1,40 +1,47 @@
 name: build
 on:
-  release:
-    types: [created]
   push:
     branches:
       - "**"
+    # Publishing a GitHub release creates its tag; a draft has no tag yet.
+    tags:
+      - "*-v*"
+env:
+  # renovate: datasource=npm depName=npm
+  NPM_VERSION: "11"
+
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "24.x"
-          registry-url: "https://registry.npmjs.org"
           cache: npm
-      - run: npm install -g npm@11
+      - run: npm install -g npm@${{ env.NPM_VERSION }}
       - run: npm ci
       - run: npm run format:check
-      # Route a release to a package by its tag prefix: ui-vX.Y.Z or
-      # ui-patterns-vX.Y.Z (bare vX.Y.Z is the pre-monorepo @microbit/ui
-      # convention). The versioner derives the version from the tag's
+      # Route a release to a package by its tag prefix: ui-vX.Y.Z,
+      # ui-carousel-vX.Y.Z, ui-code-view-vX.Y.Z, ui-patterns-vX.Y.Z or
+      # i18n-tools-vX.Y.Z. The versioner derives the version from the tag's
       # numeric part. Branch builds default to ui; nothing is published.
       - name: Route release tag to a package
         id: route
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
         run: |
           case "$TAG" in
             "") PACKAGE="ui" ;;
+            ui-carousel-v[0-9]*) PACKAGE="ui-carousel" ;;
+            ui-code-view-v[0-9]*) PACKAGE="ui-code-view" ;;
             ui-patterns-v[0-9]*) PACKAGE="ui-patterns" ;;
-            ui-v[0-9]* | v[0-9]*) PACKAGE="ui" ;;
+            i18n-tools-v[0-9]*) PACKAGE="i18n-tools" ;;
+            ui-v[0-9]*) PACKAGE="ui" ;;
             *)
-              echo "Unrecognised release tag '$TAG' (expected ui-vX.Y.Z, ui-patterns-vX.Y.Z or legacy vX.Y.Z)" >&2
+              echo "Unrecognised release tag '$TAG' (expected ui-vX.Y.Z, ui-carousel-vX.Y.Z, ui-code-view-vX.Y.Z, ui-patterns-vX.Y.Z or i18n-tools-vX.Y.Z)" >&2
               exit 1
               ;;
           esac
@@ -42,22 +49,48 @@ jobs:
       - uses: microbit-foundation/npm-package-versioner-action@v3
         with:
           working-directory: packages/${{ steps.route.outputs.package }}
+      # Story tests (apps/storybook, `npm test`) run in headless Chromium and Firefox.
+      - run: npx playwright install --with-deps chromium firefox
       - run: npm run ci
-      - run: npm publish -w @microbit/${{ steps.route.outputs.package }} --allow-directory=all
-        if: github.event_name == 'release' && github.event.action == 'created'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - run: npm pack -w @microbit/${{ steps.route.outputs.package }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref_type == 'tag'
+        with:
+          name: npm-tarball
+          path: "*.tgz"
+          if-no-files-found: error
+          retention-days: 1
       # On main, hand the Storybook this run just built and checked to the
-      # deploy job below. Releases are excluded naturally: their ref is a tag.
-      - uses: actions/configure-pages@v6
-        if: github.ref == 'refs/heads/main' && github.event_name != 'release'
-      - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main' && github.event_name != 'release'
+      # deploy job below.
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+        if: github.ref == 'refs/heads/main'
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        if: github.ref == 'refs/heads/main'
         with:
           path: apps/storybook/storybook-static
+
+  publish:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-tarball
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24.x"
+          registry-url: "https://registry.npmjs.org"
+      - run: npm install -g npm@${{ env.NPM_VERSION }}
+      - run: npm stage publish --allow-file=all ./*.tgz
+
   deploy-storybook:
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'release'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # Allow the GITHUB_TOKEN to deploy to Pages.
     permissions:
@@ -72,4 +105,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

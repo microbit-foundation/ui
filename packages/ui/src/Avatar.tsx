@@ -18,6 +18,7 @@ import { css, cx } from "styled-system/css";
 import { avatar, AvatarVariantProps } from "styled-system/recipes";
 import { token } from "styled-system/tokens";
 import { SystemStyleObject } from "styled-system/types";
+import { TextWrap } from "./TextWrap";
 
 /**
  * A djb2-style hash of the name, its low three bytes read as a colour. The
@@ -103,6 +104,9 @@ const useImageStatus = (src?: string, srcSet?: string): ImageStatus => {
   );
   useEffect(() => {
     if (!src) {
+      // Resets for a removed src; a render-time reset is a behaviour change
+      // to review.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setStatus("pending");
       return;
     }
@@ -233,14 +237,19 @@ export const Avatar = ({
       // directly in the flex container it is a flex item and centres
       // exactly.
       isValidElement(icon) ? (
+        // eslint-disable-next-line @eslint-react/no-clone-element -- labelling in place is the point, as above.
         cloneElement(icon as ReactElement<Record<string, unknown>>, {
           role: "img",
           "aria-label": iconLabel,
         })
+      ) : icon == null ? (
+        <GenericAvatarIcon role="img" aria-label={iconLabel} />
       ) : (
-        icon ?? <GenericAvatarIcon role="img" aria-label={iconLabel} />
+        // A non-element icon may be text. TextWrap's `display: contents`
+        // keeps it a flex item, centred like the element icons above.
+        <TextWrap>{icon}</TextWrap>
       )}
-      {children}
+      <TextWrap>{children}</TextWrap>
     </span>
   );
 };

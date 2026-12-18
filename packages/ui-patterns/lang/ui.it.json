@@ -1,38 +1,137 @@
 {
+  "ui-patterns.clear-action": {
+    "defaultMessage": "Cancella"
+  },
+  "ui-patterns.copied-feedback": {
+    "defaultMessage": "Copiato"
+  },
+  "ui-patterns.copy-error-reference-action": {
+    "defaultMessage": "Copia il riferimento dell'errore"
+  },
+  "ui-patterns.delete-project-action": {
+    "defaultMessage": "{count, plural, one {Elimina un progetto} other {Elimina {count} progetti}}"
+  },
+  "ui-patterns.delete-project-confirm-heading": {
+    "defaultMessage": "Conferma l'eliminazione del progetto"
+  },
+  "ui-patterns.delete-project-confirm-text": {
+    "defaultMessage": "Sei sicuro di voler eliminare il progetto \"{project}\"?"
+  },
+  "ui-patterns.delete-projects-confirm-heading": {
+    "defaultMessage": "Conferma l'eliminazione dei progetti"
+  },
+  "ui-patterns.delete-projects-confirm-text": {
+    "defaultMessage": "Sei sicuro di voler eliminare {numProjects, plural, one {# progetto} other {# progetti}}?"
+  },
+  "ui-patterns.duplicate-project-action": {
+    "defaultMessage": "Duplica"
+  },
+  "ui-patterns.duplicate-project-heading": {
+    "defaultMessage": "Duplica il progetto"
+  },
+  "ui-patterns.error-reference": {
+    "defaultMessage": "Riferimento dell'errore: {id}"
+  },
   "ui-patterns.help-translate": {
-    "defaultMessage": "Help translate",
-    "description": "Language dialog link to the translation project"
+    "defaultMessage": "Aiutaci a tradurre"
   },
   "ui-patterns.language": {
-    "defaultMessage": "Lingua",
-    "description": "Language dialog title"
+    "defaultMessage": "Lingua"
   },
   "ui-patterns.language-fully-supported-heading": {
-    "defaultMessage": "Completamente supportate",
-    "description": "Fully supported languages heading text"
+    "defaultMessage": "Completamente supportate"
   },
   "ui-patterns.language-partially-supported-heading": {
-    "defaultMessage": "Parzialmente supportate",
-    "description": "Partially supported languages heading text"
+    "defaultMessage": "Parzialmente supportate"
   },
   "ui-patterns.language-preview-notice": {
-    "defaultMessage": "* These languages are an early preview of in-progress translations.",
-    "description": "Language dialog footnote shown when preview languages are listed"
+    "defaultMessage": "* Queste lingue sono un'anteprima iniziale delle traduzioni in corso."
   },
   "ui-patterns.language-support-checked": {
-    "defaultMessage": "Supportata",
-    "description": "Aria label for ticked checkbox for language support"
+    "defaultMessage": "Supportata"
   },
   "ui-patterns.language-support-unchecked": {
-    "defaultMessage": "Non supportata",
-    "description": "Aria label for unticked checkbox for language support"
+    "defaultMessage": "Non supportata"
   },
   "ui-patterns.language-supported-for": {
-    "defaultMessage": "Traduzioni supportate per:",
-    "description": "Text introducing the list of translated products for a given language"
+    "defaultMessage": "Traduzioni supportate per:"
   },
   "ui-patterns.language-toast-title": {
-    "defaultMessage": "Lingua non completamente supportata",
-    "description": "Language support toast notification title"
+    "defaultMessage": "Lingua non completamente supportata"
+  },
+  "ui-patterns.name-label": {
+    "defaultMessage": "Nome"
+  },
+  "ui-patterns.name-project-heading": {
+    "defaultMessage": "Denomina il tuo progetto"
+  },
+  "ui-patterns.not-found-home-link": {
+    "defaultMessage": "Vai alla pagina principale"
+  },
+  "ui-patterns.not-found-title": {
+    "defaultMessage": "Pagina non trovata"
+  },
+  "ui-patterns.open-project-action": {
+    "defaultMessage": "Apri"
+  },
+  "ui-patterns.play-video": {
+    "defaultMessage": "Riproduci video: {title}"
+  },
+  "ui-patterns.project-menu-label": {
+    "defaultMessage": "Menu delle azioni {name}"
+  },
+  "ui-patterns.project-name-not-empty": {
+    "defaultMessage": "Il nome del progetto non può essere vuoto"
+  },
+  "ui-patterns.reload-action": {
+    "defaultMessage": "Clicca per ricaricare la pagina"
+  },
+  "ui-patterns.rename-project-action": {
+    "defaultMessage": "Rinomina"
+  },
+  "ui-patterns.rename-project-heading": {
+    "defaultMessage": "Rinomina il progetto"
+  },
+  "ui-patterns.search": {
+    "defaultMessage": "Cerca"
+  },
+  "ui-patterns.select-project-action": {
+    "defaultMessage": "Seleziona {name}"
+  },
+  "ui-patterns.selection-actions-group": {
+    "defaultMessage": "Seleziona azioni"
+  },
+  "ui-patterns.skip-to-toolbar-action": {
+    "defaultMessage": "Vai alla barra degli strumenti"
+  },
+  "ui-patterns.sort-option-last-modified": {
+    "defaultMessage": "Ultima modifica"
+  },
+  "ui-patterns.sort-option-name": {
+    "defaultMessage": "Nome"
+  },
+  "ui-patterns.sort-option-relevance": {
+    "defaultMessage": "Rilevanza"
+  },
+  "ui-patterns.sort-order-ascending-label": {
+    "defaultMessage": "Ordine crescente"
+  },
+  "ui-patterns.sort-order-descending-label": {
+    "defaultMessage": "Ordine decrescente"
+  },
+  "ui-patterns.sort-projects-label": {
+    "defaultMessage": "Ordina i progetti"
+  },
+  "ui-patterns.support-request": {
+    "defaultMessage": "Ti preghiamo di considerare di <link>creare una richiesta di supporto</link>."
+  },
+  "ui-patterns.timestamp-now": {
+    "defaultMessage": "ora"
+  },
+  "ui-patterns.timestamp-seconds": {
+    "defaultMessage": "pochi secondi fa"
+  },
+  "ui-patterns.unexpected-error-title": {
+    "defaultMessage": "Si è verificato un errore imprevisto"
   }
 }

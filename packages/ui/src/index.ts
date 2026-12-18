@@ -33,12 +33,14 @@ export * from "./RadioGroup";
 export * from "./Skeleton";
 export * from "./Slide";
 export * from "./Slider";
+export * from "./SplitView";
 export * from "./Select";
 export * from "./Spinner";
 export * from "./Svg";
 export * from "./Switch";
 export * from "./Text";
 export * from "./TextField";
+export * from "./TextWrap";
 export * from "./Heading";
 export * from "./Link";
 export * from "./ExternalLink";
@@ -57,12 +59,18 @@ export * from "./ListBox";
 export * from "./ComboBox";
 export * from "./Menu";
 export * from "./Modal";
+export * from "./ConfirmDialog";
 export * from "./PopoverArrow";
 export * from "./SharedUIProvider";
 export * from "./Tooltip";
 export * from "./TooltipButton";
 export * from "./Toast";
 export * from "./VisuallyHidden";
+export * from "./translationGuard";
+export type {
+  SafeAreaNavInsets,
+  SafeAreaNavSource,
+} from "./hooks/useSafeAreaNav";
 export { useBreakpointValue } from "./hooks/useBreakpointValue";
 export { useClipboard } from "./hooks/useClipboard";
 export { useDisclosure } from "./hooks/useDisclosure";

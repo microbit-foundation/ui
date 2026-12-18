@@ -5,6 +5,7 @@
  */
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
+import { Menu as RACMenu } from "react-aria-components";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   Button,
@@ -14,6 +15,7 @@ import {
   MenuOptionGroup,
   MenuTrigger,
 } from "../src";
+import { renderTranslated } from "./simulate-translation";
 
 afterEach(cleanup);
 
@@ -132,4 +134,17 @@ it("silently drops the rest of the collection after a non-collection child", () 
   expect(screen.queryAllByRole("menuitem").map((e) => e.textContent)).toEqual([
     "First",
   ]);
+});
+
+it("survives a page translator while a MenuItem's icon toggles", () => {
+  const menu = (icon: boolean) => (
+    <RACMenu aria-label="Actions">
+      <MenuItem id="open" icon={icon ? <span>i</span> : undefined}>
+        Open
+      </MenuItem>
+    </RACMenu>
+  );
+  expect(() =>
+    renderTranslated(menu(false), menu(true), menu(false)),
+  ).not.toThrow();
 });

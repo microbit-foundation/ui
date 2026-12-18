@@ -1,0 +1,11 @@
+{
+  "ui-carousel.next": {
+    "defaultMessage": "下一个"
+  },
+  "ui-carousel.previous": {
+    "defaultMessage": "上一个"
+  },
+  "ui-carousel.slide-role": {
+    "defaultMessage": "滑动"
+  }
+}

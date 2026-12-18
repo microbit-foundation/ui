@@ -52,9 +52,12 @@ const config: StorybookConfig = {
   // and are globbed in here; panda.config.ts includes the same files so
   // their styles are extracted into this build's CSS.
   stories: [
+    "../../../packages/ui-carousel/stories/**/*.stories.@(ts|tsx)",
+    "../../../packages/ui-code-view/stories/**/*.stories.@(ts|tsx)",
     "../../../packages/ui/stories/**/*.stories.@(ts|tsx)",
     "../../../packages/ui-patterns/stories/**/*.stories.@(ts|tsx)",
   ],
+  addons: ["@storybook/addon-a11y", "@storybook/addon-vitest"],
   features: {
     // No onboarding checklist in the sidebar or menu.
     sidebarOnboardingChecklist: false,

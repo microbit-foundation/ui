@@ -1,0 +1,17 @@
+{
+  "ui-carousel.next": {
+    "defaultMessage": "Volgende"
+  },
+  "ui-carousel.previous": {
+    "defaultMessage": "Vorige"
+  },
+  "ui-carousel.role": {
+    "defaultMessage": "carrousel"
+  },
+  "ui-carousel.slide-label": {
+    "defaultMessage": "{slideNum} van {totalSlides}"
+  },
+  "ui-carousel.slide-role": {
+    "defaultMessage": "dia"
+  }
+}

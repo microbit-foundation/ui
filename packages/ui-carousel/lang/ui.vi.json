@@ -1,0 +1,14 @@
+{
+  "ui-carousel.next": {
+    "defaultMessage": "Tiếp theo"
+  },
+  "ui-carousel.role": {
+    "defaultMessage": "băng chuyền"
+  },
+  "ui-carousel.slide-label": {
+    "defaultMessage": "{slideNum} trong tổng số {totalSlides}"
+  },
+  "ui-carousel.slide-role": {
+    "defaultMessage": "trang trình chiếu"
+  }
+}

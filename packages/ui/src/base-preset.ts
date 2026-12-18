@@ -33,11 +33,13 @@ import { drawer } from "./Drawer.recipe";
 import { gridList } from "./GridList.recipe";
 import { heading } from "./Heading.recipe";
 import { input } from "./Input.recipe";
+import { link } from "./Link.recipe";
 import { listBox } from "./ListBox.recipe";
 import { numberField } from "./NumberField.recipe";
 import { menu } from "./Menu.recipe";
 import { select } from "./Select.recipe";
 import { slider } from "./Slider.recipe";
+import { splitView } from "./SplitView.recipe";
 import { switchRecipe } from "./Switch.recipe";
 import { dialog } from "./Modal.recipe";
 import { text } from "./Text.recipe";
@@ -169,8 +171,37 @@ export const basePreset = definePreset({
         // Removing the slot is a follow-up needing an ml-trainer lockstep.
         brand: colors.blue,
         brand2: colors.gray,
+        // Syntax-highlighting palette, read as CSS variables by the Python
+        // Editor's CodeMirror theme and by @microbit/ui-code-view's stylesheet
+        // (whose var() fallbacks repeat these values for apps without Panda).
+        // Generic OSS defaults; brand presets set the micro:bit palette.
+        code: {
+          default: { value: "black" },
+          comment: { value: "gray" },
+          keyword: { value: "darkblue" },
+          literal: { value: "darkgreen" },
+          string: { value: "green" },
+          // Below the 4.5:1 text floor (gray.500 meets it); matches the
+          // editor's gutter pending a decision on line-number contrast.
+          lineNumber: { value: "{colors.gray.350}" },
+        },
       },
-      spacing,
+      spacing: {
+        ...spacing,
+        // The safe-area inset expressions, defined once (README: CSS-variable
+        // contract). The nav sides read the runtime `--safe-area-nav-*`
+        // variables with the raw env() insets as the fallback, so contexts
+        // without a SharedUIProvider safeAreaNavSource degrade to padding
+        // for every inset.
+        safeAreaTop: { value: "env(safe-area-inset-top)" },
+        safeAreaBottom: { value: "env(safe-area-inset-bottom)" },
+        safeAreaNavLeft: {
+          value: "var(--safe-area-nav-left, env(safe-area-inset-left))",
+        },
+        safeAreaNavRight: {
+          value: "var(--safe-area-nav-right, env(safe-area-inset-right))",
+        },
+      },
       sizes,
       fontSizes,
       fontWeights,
@@ -490,6 +521,7 @@ export const basePreset = definePreset({
       button,
       heading,
       input,
+      link,
       text,
       tooltip,
     },
@@ -508,6 +540,7 @@ export const basePreset = definePreset({
       radio,
       select,
       slider,
+      splitView,
       switchRecipe,
       toast,
     },
@@ -634,6 +667,7 @@ export const basePreset = definePreset({
       drawer: ["*"],
       field: ["*"],
       gridList: ["*"],
+      link: ["*"],
       listBox: ["*"],
       input: ["*"],
       numberField: ["*"],

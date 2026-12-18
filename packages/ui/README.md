@@ -25,10 +25,12 @@ setup below, minus the app/brand presets. Everything an app must do:
 
    Later presets override earlier ones token-by-token — the base recipes and
    semantic tokens reference the brand tokens, which is how a brand swap
-   restyles everything without touching recipes. Set `eject: true` (the stack
-   supplies the full token system). After changing an _external_ preset
-   dependency, regenerate clean: `rm -rf styled-system && npm run panda` —
-   incremental codegen does not detect external preset changes.
+   restyles everything without touching recipes. Install
+   `@pandacss/preset-base` as a direct dependency: `@pandacss/dev` no longer
+   pulls it in, and nothing is added to the stack implicitly. After changing
+   an _external_ preset dependency, regenerate clean:
+   `rm -rf styled-system && npm run panda` — incremental codegen does not
+   detect external preset changes.
 
 2. **Include this package's source** in `panda.config.ts` so Panda extracts
    the styles the components use:
@@ -42,6 +44,14 @@ setup below, minus the app/brand presets. Everything an app must do:
    importers, this package's source included — a `styled-system` alias in
    both `tsconfig.json` `paths` and the bundler config (see the
    `viteFinal` in `apps/storybook`'s `.storybook/main.ts`).
+
+   App code imports `css`, `cx`, `cva` and `sva` from `styled-system/css`
+   and `styled` from `styled-system/jsx`, not from `@microbit/ui`: Panda
+   extracts those only when they are imported from the generated module, and
+   a call through a re-export emits no CSS and no diagnostic. What
+   `@microbit/ui` does export — the components, the layout patterns,
+   `token` — is safe wherever it is used.
+
 4. **Generate and load the CSS** with Panda's PostCSS plugin. Keep Vite's
    default transformer — do **not** set `css.transformer: "lightningcss"`,
    which disables PostCSS. Add a `postcss.config.cjs`:
@@ -118,6 +128,32 @@ node_modules/@microbit/ui/lang/ui.fr.json --ast --out-file ...` (multiple
 
 7. **`ToastProvider`** once near the root, inside the two providers above.
 
+8. **`installTranslationGuard`** once, early. Page translators such as
+   Google Translate replace text nodes, and React then crashes with
+   `NotFoundError` when it removes one or inserts before one. The guard
+   skips or appends instead, and passes a `TranslationGuardError` to its
+   callback for the app to report however it reports other errors. The
+   stack only shows React, so the error's message says where in the page
+   it happened, as tags and classes (`div.card > p.text`). Call it
+   at startup if the logger exists by then:
+
+   ```ts
+   installTranslationGuard((error) => logging.error(error.message, error));
+   ```
+
+   or from an effect at the app root if the logger is created there,
+   returning the result so the patches come off on unmount:
+
+   ```ts
+   useEffect(
+     () => installTranslationGuard((error) => logger.backgroundError(error)),
+     [logger],
+   );
+   ```
+
+   It patches `Node.prototype` for the whole page. Wrapping text in
+   `TextWrap` remains the fix; the guard catches what slips through.
+
 ## Upgrading in an app
 
 After bumping the `@microbit/ui` version:
@@ -129,16 +165,16 @@ After bumping the `@microbit/ui` version:
    and retranslated `ui.*` strings ship (otherwise they fall back to English,
    or stay missing).
 
-## Legacy browser support (Safari < 15) — temporary
+## Legacy browser support (Safari < 16) — temporary
 
-Panda's output uses two things Safari below 15 mishandles. If an app must
-support that far back (e.g. Safari 14.1 web views), add the app-side wiring
-below. **All of it is meant to be deleted once the app's support floor rises
-past these browsers** — it lives entirely in the consuming app's build config,
-never in shipped component source. This package's own Storybook does _not_ use
+Panda's output uses two things Safari below 15 mishandles, and react-aria calls
+built-ins that Safari below 16 lacks. If an app must support that far back
+(e.g. Safari 14.1 web views), add the app-side wiring below. **All of it is meant to be deleted once the app's support floor rises
+past these browsers** — it is wired up entirely by the consuming app, in its
+build config and entry module, never in shipped component source. This package's own Storybook does _not_ use
 any of it (it targets modern browsers, where these work natively).
 
-Two concerns:
+Three concerns:
 
 1. **`@layer`** — Safari < 15.4 drops `@layer` blocks wholesale, leaving the
    app unstyled. Flatten them with `@csstools/postcss-cascade-layers` (which
@@ -149,6 +185,13 @@ Two concerns:
    longhands, both work). Panda emits these shorthands for its px/py/mx/my
    utilities, so most token spacing collapses. Expand them to longhands with
    this package's `postcss-legacy-safari` plugin (kept logical, so RTL flips).
+3. **Missing built-ins** — `build.target` lowers syntax but never adds
+   built-ins such as `AbortSignal.timeout`, without which a dialog that focuses
+   a text input opens invisibly on touch devices. This isn't only Safari: the
+   same calls fail in Chrome below 103 and Firefox below 100. Import this
+   package's `polyfills`, which covers what its own dependencies use.
+   CI runs `npm run check:browser-apis` to catch a dependency update that needs
+   another.
 
 ```bash
 npm i -D @csstools/postcss-cascade-layers
@@ -183,9 +226,15 @@ build: {
 },
 ```
 
+```ts
+// The app's entry module, before every other import, as dependencies may call
+// the built-ins while they initialise.
+import "@microbit/ui/polyfills";
+```
+
 To drop it all: raise `BUILD_TARGETS`/`browserslist` past the affected
-browsers, then remove the two PostCSS plugins (and this package's
-`postcss-legacy-safari` export).
+browsers, then remove the two PostCSS plugins and the polyfills import (and this
+package's `postcss-legacy-safari` and `polyfills` exports).
 
 RTL is fine at this floor, with one thing to know. Panda's `_rtl` condition
 emits `:where([dir=rtl], :dir(rtl))`, and `:dir()` is Safari 16.4. At the
@@ -209,7 +258,8 @@ Panda emits every token as a CSS custom property with its default naming —
 - `fonts.display` → `var(--fonts-display)`
 
 These names are **API** for styling that lives outside React/Panda — e.g.
-CodeMirror highlight styles or xterm themes written as raw CSS. Two rules
+CodeMirror highlight styles, xterm themes, or `@microbit/ui-code-view`'s
+stylesheet, which reads the `code.*` syntax-highlighting colours. Two rules
 keep them stable:
 
 - Never set `hashing` or `prefix` in `panda.config.ts`.
@@ -318,6 +368,38 @@ that a component painting its own contrasting fill must _not_ consume them:
 it sits inside the tag while being light itself. That is what
 `buttonToolbar.*` exists for — static values that do not flip.
 
+### Runtime inset variables
+
+Recipes also read a few custom properties that are set at runtime rather
+than emitted by Panda. Their names are API in the same way:
+
+- `--safe-area-nav-left` / `--safe-area-nav-right` — the horizontal
+  safe-area insets content must stay clear of, as distinct from a camera
+  cutout content may flow under. Set by `SharedUIProvider` from an
+  app-supplied `safeAreaNavSource`: a native shell with real inset
+  metadata (e.g. Android's WindowInsets API via a Capacitor plugin, as in
+  ml-trainer), which can tell the navigation bar from a display cutout.
+  Consumers read them with the raw `env(safe-area-inset-*)` value as the
+  fallback, so contexts without a source — the web included — degrade to
+  padding for every inset: conservative, never occluded. Exactly one
+  source owns the variables, and the provider is always the writer.
+
+  Don't spell those `var(…, env(…))` expressions out: the spacing tokens
+  `safeAreaTop`, `safeAreaBottom`, `safeAreaNavLeft` and `safeAreaNavRight`
+  define them once, fallbacks included — `paddingLeft: "safeAreaNavLeft"`,
+  or `token(spacing.safeAreaNavLeft)` inside `calc()`/`max()` expressions.
+  The raw variable names remain API for styling outside Panda.
+
+- `--window-controls-left` — the width of a shell's window-controls region
+  overlapping the top-left of the page (today: iPadOS 26's corner
+  adaptation, injected by ml-trainer's native shell). Read with a `0px`
+  fallback.
+
+All of these are deliberately physical: they describe screen positions, so
+they must not flip with the reading direction. Rules that consume them per
+reading-order side mirror them explicitly under `dir=rtl` (see the drawer
+recipe's placement variants).
+
 ## Dark surfaces
 
 Focus indicators are surface-aware through one tag. The default focus ring
@@ -389,16 +471,21 @@ compile them into their own per-locale catalogs (see the consumption setup
 above). Components also carry the English text inline as `defaultMessage`,
 so an app that compiles no catalogs still renders English.
 
-`en` is hand-edited; `en-US` is maintained manually. Other locales come from
-Crowdin via the repo-root `npm run update-translations -- <path to extracted
-Crowdin ZIP>` (config-driven over packages in
-`bin/update-translations.cjs`), after which you run `npm run i18n:tidy`
-from the root.
+`en` is hand-edited. Every other file holds only what that locale actually
+has: `en-US` the handful of spellings that differ from `en`, and each
+Crowdin locale the strings translated so far, without descriptions. Apps
+backfill from English when they compile, so an untranslated string renders
+English rather than blank, and a diff of a translated file shows translation
+changes and nothing else.
 
-`bin/i18n-packages.cjs` lists every locale a consuming app ships, so a string
-translated for one app is in place for the next. `i18n:tidy` backfills anything
-missing from English, so an untranslated string renders English rather than
-blank.
+Translations come and go through Crowdin with
+[`@microbit/i18n-tools`](../i18n-tools), configured in the repo-root
+`i18n.config.mjs`, which lists every locale a consuming app ships so a string
+translated for one app is in place for the next. `npm run i18n:tidy` sorts
+and prunes the files (CI checks this); `npm run i18n:download` and
+`npm run i18n:upload` need a Crowdin token. The translations-upload workflow
+runs the upload from the Actions tab (with a dry-run option), and a weekly
+workflow opens a pull request with new translations.
 
 Until this package's Crowdin project is wired up, the non-English catalogs are
 pre-Crowdin seeds — some strings AI-drafted, all of them for Crowdin to review

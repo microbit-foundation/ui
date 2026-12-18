@@ -1,0 +1,14 @@
+{
+  "ui-carousel.next": {
+    "defaultMessage": "次"
+  },
+  "ui-carousel.role": {
+    "defaultMessage": "カルーセル"
+  },
+  "ui-carousel.slide-label": {
+    "defaultMessage": "{totalSlides}枚中{slideNum} 枚目"
+  },
+  "ui-carousel.slide-role": {
+    "defaultMessage": "slide"
+  }
+}

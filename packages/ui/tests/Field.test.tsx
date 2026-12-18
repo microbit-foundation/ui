@@ -18,6 +18,7 @@ import {
   Checkbox,
   CheckboxGroup,
   ComboBox,
+  FieldLabel,
   NativeSelectField,
   NumberField,
   Radio,
@@ -27,6 +28,7 @@ import {
   Switch,
   TextField,
 } from "../src";
+import { renderTranslated } from "./simulate-translation";
 
 afterEach(cleanup);
 
@@ -128,8 +130,11 @@ it("CheckboxGroup shares one value array and renders the chrome", () => {
   );
   const group = screen.getByRole("group", { name: /Age groups/ });
   expect(group).not.toBeNull();
-  const boxes = screen.getAllByRole("checkbox") as HTMLInputElement[];
-  expect(boxes.map((b) => b.checked)).toEqual([false, true]);
+  const boxes = screen.getAllByRole("checkbox");
+  expect(boxes.map((b) => b instanceof HTMLInputElement && b.checked)).toEqual([
+    false,
+    true,
+  ]);
   expect(screen.getByText("All that apply")).not.toBeNull();
 });
 
@@ -327,4 +332,41 @@ it("Switch labelPosition=start reaches root and label", () => {
   const root = screen.getByText("L").closest("label");
   expect(root?.className).toContain(start.root);
   expect(screen.getByText("L").className).toContain(start.label);
+});
+
+it.each([
+  [
+    "CheckboxGroup",
+    (label?: string) => (
+      <CheckboxGroup label={label} aria-label="Pets">
+        Choose any
+      </CheckboxGroup>
+    ),
+  ],
+  [
+    "RadioGroup",
+    (label?: string) => (
+      <RadioGroup label={label} aria-label="Pets">
+        Choose any
+      </RadioGroup>
+    ),
+  ],
+])(
+  "%s survives a page translator while its label toggles before children",
+  (_name, group) => {
+    const container = renderTranslated(group(), group("Pets"), group());
+    expect(container.textContent).toContain("[Choose any]");
+  },
+);
+
+it("FieldLabel survives a page translator while isRequired toggles", () => {
+  // The asterisk comes after the text, so React appends it rather than
+  // inserting before the text: no wrapper needed.
+  expect(() =>
+    renderTranslated(
+      <FieldLabel>Name</FieldLabel>,
+      <FieldLabel isRequired>Name</FieldLabel>,
+      <FieldLabel>Name</FieldLabel>,
+    ),
+  ).not.toThrow();
 });

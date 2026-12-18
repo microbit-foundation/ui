@@ -12,6 +12,7 @@ import { css, cx } from "styled-system/css";
 import { button, ButtonVariantProps } from "styled-system/recipes";
 import { SystemStyleObject } from "styled-system/types";
 import { buttonIcon } from "./button-icon";
+import { TextWrap } from "./TextWrap";
 
 export interface LinkButtonProps
   extends Omit<RACLinkProps, "className" | "children">,
@@ -71,7 +72,7 @@ export const LinkButton = forwardRef<HTMLAnchorElement, LinkButtonProps>(
         {startIcon ? (
           <span className={buttonIcon({ side: "start" })}>{startIcon}</span>
         ) : null}
-        {children}
+        <TextWrap>{children}</TextWrap>
         {endIcon ? (
           <span className={buttonIcon({ side: "end" })}>{endIcon}</span>
         ) : null}

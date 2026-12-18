@@ -1,38 +1,137 @@
 {
+  "ui-patterns.clear-action": {
+    "defaultMessage": "Verwijderen"
+  },
+  "ui-patterns.copied-feedback": {
+    "defaultMessage": "Gekopieerd"
+  },
+  "ui-patterns.copy-error-reference-action": {
+    "defaultMessage": "Kopieer foutreferentie"
+  },
+  "ui-patterns.delete-project-action": {
+    "defaultMessage": "{count, plural, one {Verwijder} other {Verwijder {count} projecten}}"
+  },
+  "ui-patterns.delete-project-confirm-heading": {
+    "defaultMessage": "Verwijderen van project bevestigen"
+  },
+  "ui-patterns.delete-project-confirm-text": {
+    "defaultMessage": "Weet je zeker dat je project \"{project}\" wilt verwijderen?"
+  },
+  "ui-patterns.delete-projects-confirm-heading": {
+    "defaultMessage": "Verwijderen van projecten bevestigen"
+  },
+  "ui-patterns.delete-projects-confirm-text": {
+    "defaultMessage": "Weet je zeker dat je {numProjects, plural, one {# project} other {# projecten}} wil verwijderen?"
+  },
+  "ui-patterns.duplicate-project-action": {
+    "defaultMessage": "Kopiëren"
+  },
+  "ui-patterns.duplicate-project-heading": {
+    "defaultMessage": "Kopieer project"
+  },
+  "ui-patterns.error-reference": {
+    "defaultMessage": "Foutreferentie: {id}"
+  },
   "ui-patterns.help-translate": {
-    "defaultMessage": "Help met vertalen",
-    "description": "Language dialog link to the translation project"
+    "defaultMessage": "Help met vertalen"
   },
   "ui-patterns.language": {
-    "defaultMessage": "Taal",
-    "description": "Language dialog title"
+    "defaultMessage": "Taal"
   },
   "ui-patterns.language-fully-supported-heading": {
-    "defaultMessage": "Volledig ondersteund",
-    "description": "Fully supported languages heading text"
+    "defaultMessage": "Volledig ondersteund"
   },
   "ui-patterns.language-partially-supported-heading": {
-    "defaultMessage": "Gedeeltelijk ondersteund",
-    "description": "Partially supported languages heading text"
+    "defaultMessage": "Gedeeltelijk ondersteund"
   },
   "ui-patterns.language-preview-notice": {
-    "defaultMessage": "* These languages are an early preview of in-progress translations.",
-    "description": "Language dialog footnote shown when preview languages are listed"
+    "defaultMessage": "* Deze talen zijn een eerste voorproefje van de vertalingen waaraan momenteel wordt gewerkt."
   },
   "ui-patterns.language-support-checked": {
-    "defaultMessage": "Ondersteund",
-    "description": "Aria label for ticked checkbox for language support"
+    "defaultMessage": "Ondersteund"
   },
   "ui-patterns.language-support-unchecked": {
-    "defaultMessage": "Niet ondersteund",
-    "description": "Aria label for unticked checkbox for language support"
+    "defaultMessage": "Niet ondersteund"
   },
   "ui-patterns.language-supported-for": {
-    "defaultMessage": "Vertalingen ondersteund voor:",
-    "description": "Text introducing the list of translated products for a given language"
+    "defaultMessage": "Vertalingen ondersteund voor:"
   },
   "ui-patterns.language-toast-title": {
-    "defaultMessage": "Taal niet volledig ondersteund",
-    "description": "Language support toast notification title"
+    "defaultMessage": "Taal niet volledig ondersteund"
+  },
+  "ui-patterns.name-label": {
+    "defaultMessage": "Naam"
+  },
+  "ui-patterns.name-project-heading": {
+    "defaultMessage": "Geef een naam aan je project"
+  },
+  "ui-patterns.not-found-home-link": {
+    "defaultMessage": "Ga naar de startpagina"
+  },
+  "ui-patterns.not-found-title": {
+    "defaultMessage": "Pagina niet gevonden"
+  },
+  "ui-patterns.open-project-action": {
+    "defaultMessage": "Open"
+  },
+  "ui-patterns.play-video": {
+    "defaultMessage": "Speel video: {title}"
+  },
+  "ui-patterns.project-menu-label": {
+    "defaultMessage": "{name} actiesmenu"
+  },
+  "ui-patterns.project-name-not-empty": {
+    "defaultMessage": "De projectnaam kan niet leeg zijn"
+  },
+  "ui-patterns.reload-action": {
+    "defaultMessage": "Klik om de pagina te herladen"
+  },
+  "ui-patterns.rename-project-action": {
+    "defaultMessage": "Hernoemen"
+  },
+  "ui-patterns.rename-project-heading": {
+    "defaultMessage": "Hernoem project"
+  },
+  "ui-patterns.search": {
+    "defaultMessage": "Zoeken"
+  },
+  "ui-patterns.select-project-action": {
+    "defaultMessage": "Selecteer {name}"
+  },
+  "ui-patterns.selection-actions-group": {
+    "defaultMessage": "Selectie-acties"
+  },
+  "ui-patterns.skip-to-toolbar-action": {
+    "defaultMessage": "Ga naar werkbalk"
+  },
+  "ui-patterns.sort-option-last-modified": {
+    "defaultMessage": "Laatst gewijzigd"
+  },
+  "ui-patterns.sort-option-name": {
+    "defaultMessage": "Naam"
+  },
+  "ui-patterns.sort-option-relevance": {
+    "defaultMessage": "Relevantie"
+  },
+  "ui-patterns.sort-order-ascending-label": {
+    "defaultMessage": "Oplopende volgorde"
+  },
+  "ui-patterns.sort-order-descending-label": {
+    "defaultMessage": "Aflopende volgorde"
+  },
+  "ui-patterns.sort-projects-label": {
+    "defaultMessage": "Projecten sorteren"
+  },
+  "ui-patterns.support-request": {
+    "defaultMessage": "Overweeg <link>een ondersteuningsverzoek</link> in te dienen."
+  },
+  "ui-patterns.timestamp-now": {
+    "defaultMessage": "nu"
+  },
+  "ui-patterns.timestamp-seconds": {
+    "defaultMessage": "een paar seconden geleden"
+  },
+  "ui-patterns.unexpected-error-title": {
+    "defaultMessage": "Er is een onverwachte fout opgetreden"
   }
 }

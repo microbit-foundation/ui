@@ -149,21 +149,23 @@ export const dialog = defineSlotRecipe({
           my: "0",
           mx: "0",
           borderRadius: "0",
-          paddingTop: "env(safe-area-inset-top)",
-          paddingBottom: "env(safe-area-inset-bottom)",
-          paddingLeft: "env(safe-area-inset-left)",
-          paddingRight: "env(safe-area-inset-right)",
+          paddingTop: "safeAreaTop",
+          paddingBottom: "safeAreaBottom",
+          // The nav-side tokens (README: CSS-variable contract), so content
+          // can flow under a camera cutout.
+          paddingLeft: "safeAreaNavLeft",
+          paddingRight: "safeAreaNavRight",
           // The status-bar surface above the notch, the dialog's own surface
           // below, so the gradient can't diverge from the panel it caps.
           background:
-            "linear-gradient(to bottom, token(colors.surface.statusBar) env(safe-area-inset-top), token(colors.surface.raised) env(safe-area-inset-top))",
+            "linear-gradient(to bottom, token(colors.surface.statusBar) token(spacing.safeAreaTop), token(colors.surface.raised) token(spacing.safeAreaTop))",
         },
         header: {
           pl: "calc(var(--window-controls-left, 0px) + token(spacing.6))",
         },
         body: { flex: "1", overflowY: "auto" },
         closeTrigger: {
-          top: "calc(env(safe-area-inset-top) + token(spacing.2))",
+          top: "calc(token(spacing.safeAreaTop) + token(spacing.2))",
         },
       },
     },

@@ -1,0 +1,14 @@
+{
+  "ui-carousel.next": {
+    "defaultMessage": "التالي"
+  },
+  "ui-carousel.previous": {
+    "defaultMessage": "السابق"
+  },
+  "ui-carousel.slide-label": {
+    "defaultMessage": "{slideNum} من {totalSlides}"
+  },
+  "ui-carousel.slide-role": {
+    "defaultMessage": "شريحة"
+  }
+}

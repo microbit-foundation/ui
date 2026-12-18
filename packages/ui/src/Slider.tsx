@@ -13,6 +13,7 @@ import {
 import { css, cx } from "styled-system/css";
 import { slider } from "styled-system/recipes";
 import { SystemStyleObject } from "styled-system/types";
+import { TextWrap } from "./TextWrap";
 
 export interface SliderProps {
   value: number;
@@ -20,6 +21,11 @@ export interface SliderProps {
   minValue?: number;
   maxValue?: number;
   "aria-label": string;
+  /**
+   * Further information announced with the slider, such as what notable
+   * values along the track mean.
+   */
+  "aria-describedby"?: string;
   isDisabled?: boolean;
   /**
    * Number format for the value announced to assistive tech (e.g.
@@ -68,6 +74,7 @@ export const Slider = ({
   minValue = 0,
   maxValue = 100,
   "aria-label": ariaLabel,
+  "aria-describedby": ariaDescribedBy,
   isDisabled,
   formatOptions,
   css: cssProp,
@@ -96,11 +103,12 @@ export const Slider = ({
       minValue={minValue}
       maxValue={maxValue}
       aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
       isDisabled={isDisabled}
       formatOptions={formatOptions}
       className={cx(slots.root, cssProp ? css(cssProp) : undefined)}
     >
-      {mark && (
+      {mark ? (
         <div
           data-part="mark"
           className={cx(slots.mark, markCss ? css(markCss) : undefined)}
@@ -108,7 +116,7 @@ export const Slider = ({
         >
           {mark}
         </div>
-      )}
+      ) : null}
       <SliderTrack
         className={cx(slots.track, trackCss ? css(trackCss) : undefined)}
       >
@@ -120,7 +128,7 @@ export const Slider = ({
           style={{ width: `${percent}%` }}
         />
       </SliderTrack>
-      {thumbTooltip && isThumbTooltipOpen && (
+      {thumbTooltip && isThumbTooltipOpen ? (
         // Matches the shared Tooltip's look (tooltipBase) with a bottom
         // arrow, anchored above the thumb.
         <div
@@ -160,12 +168,12 @@ export const Slider = ({
         >
           {thumbTooltip}
         </div>
-      )}
+      ) : null}
       <SliderThumb
         onFocusChange={onThumbFocusChange}
         className={cx(slots.thumb, thumbCss ? css(thumbCss) : undefined)}
       />
-      {children}
+      <TextWrap as="div">{children}</TextWrap>
     </RACSlider>
   );
 };
