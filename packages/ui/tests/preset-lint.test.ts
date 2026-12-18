@@ -102,12 +102,13 @@ describe("droppedConditionTokens", () => {
     ).toEqual(["colors.focusRing"]);
   });
 
-  it("catches a condition object missing a key the base value has", () => {
+  // Panda merges condition objects key by key, so the base `_onDark` survives.
+  it("accepts a condition object that sets only some keys", () => {
     expect(
       droppedConditionTokens(
         preset({ colors: { focusRing: { value: { base: "#000" } } } }),
       ),
-    ).toEqual(["colors.focusRing"]);
+    ).toEqual([]);
   });
 
   it("accepts an override keeping the full condition shape", () => {

@@ -334,14 +334,15 @@ See `docs/hints.md`.
 
 ### Tokens whose value is a condition object
 
-Seven tokens hold `{ base, _onDark }` rather than a flat value. A merge
-replaces the value _wholesale_, so writing the flat form silently drops the
-on-dark flip:
+Seven tokens hold `{ base, _onDark }` rather than a flat value. Panda merges
+an override into a condition object key by key, but a flat value replaces it
+outright, so writing the flat form silently drops the on-dark flip:
 
 `fg.strong`, `fill.transparentHover`, `fill.transparentActive`,
 `closeButton.bgHover`, `closeButton.bgActive`, `focusBorder`, `focusRing`.
 
-Keep the shape:
+Keep the shape — `{ base }` alone is fine, and keeps the base preset's
+`_onDark`:
 
 ```ts
 focusBorder: { value: { base: "{colors.brand.600}", _onDark: "{colors.white}" } };
@@ -353,7 +354,7 @@ guard — assert it alongside `unknownSemanticTokens`:
 ```ts
 import { droppedConditionTokens } from "@microbit/ui/preset-lint";
 
-it("keeps every condition the base preset's tokens carry", () => {
+it("never overrides a condition-object token with a flat value", () => {
   expect(droppedConditionTokens(appPreset)).toEqual([]);
 });
 ```

@@ -91,25 +91,24 @@ export const unknownSemanticTokens = (
  * value carries.
  *
  * Some base-preset tokens hold a condition object rather than a flat value —
- * `{ base, _onDark }`, the dark-surface flips. A token merge replaces the
- * value wholesale, so overriding one of these with a flat value (or a
- * condition object missing a key) silently drops the flip: the same failure
- * mode as an unknown key, one door over. A preset that genuinely wants no
- * flip states it — `{ base: X, _onDark: X }`.
+ * `{ base, _onDark }`, the dark-surface flips. Panda merges two condition
+ * objects key by key, so `{ base: X }` changes the light value and keeps the
+ * base preset's `_onDark`. A flat value is not merged: it replaces the object,
+ * and the flip is silently gone — the same failure mode as an unknown key, one
+ * door over. A preset that genuinely wants no flip states it —
+ * `{ base: X, _onDark: X }`.
  *
- * Empty means every conditional token the preset touches keeps all of the
- * base preset's condition keys.
+ * Empty means no conditional token the preset touches is overridden flat.
  */
 export const droppedConditionTokens = (preset: unknown): string[] => {
-  const conditional = new Map(
-    semanticEntriesOf(basePreset).filter(([, value]) => isObject(value)),
+  const conditional = new Set(
+    semanticEntriesOf(basePreset)
+      .filter(([, value]) => isObject(value))
+      .map(([path]) => path),
   );
   const dropped = new Set<string>();
   for (const [path, value] of semanticEntriesOf(preset)) {
-    const base = conditional.get(path);
-    if (!base) continue;
-    const keeps = isObject(value) && Object.keys(base).every((k) => k in value);
-    if (!keeps) dropped.add(path);
+    if (conditional.has(path) && !isObject(value)) dropped.add(path);
   }
   return [...dropped].sort();
 };
