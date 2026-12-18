@@ -63,7 +63,7 @@ export const splitView = defineSlotRecipe({
       alignItems: "center",
       justifyContent: "center",
       bg: "fill.neutral",
-      color: "blackAlpha.800",
+      color: "fg.default",
       touchAction: "none",
       outline: "none",
       transitionProperty: "background",
