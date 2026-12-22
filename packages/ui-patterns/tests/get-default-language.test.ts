@@ -26,6 +26,15 @@ it("best-fits regional variants", () => {
   ).toBe("pt-BR");
 });
 
+it("prefers a regional variant of an earlier language to a later exact match", () => {
+  expect(
+    getDefaultLanguageId({
+      autoSelectableIds: ["en", "en-US", "sr"],
+      requestedLanguages: ["en-GB", "sr"],
+    }),
+  ).toBe("en");
+});
+
 it("prefers the URL hint over browser languages", () => {
   expect(
     getDefaultLanguageId({
