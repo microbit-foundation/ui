@@ -27,6 +27,24 @@ blocks.
   the app allows to be auto-selected. The candidate set is the app's call —
   pass a narrowed set where landing a user in a language silently would be
   wrong (e.g. incomplete native-app translations).
+- **`matchLanguage`**: the same best-fit matching for a single language tag,
+  such as a page translator's (`en-GB` → `en`, `pt` → `pt-BR`; `zh-CN`
+  doesn't match `zh-TW`).
+- **`initDocumentLanguage`**: sets `<html lang>` before the app loads, to
+  the language setting if the app's UI is translated into it, otherwise
+  `en` (so Google offers to translate the English page), and
+  `translate="no"` in a tab the user switched to our translation from
+  `TranslationOfferDialog`. Chrome decides whether to translate before the
+  app renders, so call it from a script in `<head>`.
+  `@microbit/ui-patterns/startup` exports it with the matching, without
+  React, for that script.
+
+- **`TranslationOfferDialog`**: shown when Google Translate is
+  translating the page into a language the app has its own translation
+  for. It offers to switch, through a callback the app supplies, which
+  typically saves the setting and reloads. `useTranslatorLanguage` is the
+  detection on its own. The text is plain English, since only users of
+  Google Translate see it, and it's translated for them.
 
 - **Project components** — the building blocks of a "my projects" page:
   `ProjectCard`, the selection toolbar, search and sort controls, the
@@ -47,8 +65,9 @@ blocks.
   `errorElement`s stay app-side (they need react-router's `useRouteError`)
   and render the same views.
 
-(`<html lang>` needs nothing from this package: `@microbit/ui`'s
-`SharedUIProvider` keeps it in step with the locale automatically.)
+(Once the app has loaded, `@microbit/ui`'s `SharedUIProvider` keeps
+`<html lang>` in step with the locale. `initDocumentLanguage` only sets it
+before then.)
 
 ## Consumption
 

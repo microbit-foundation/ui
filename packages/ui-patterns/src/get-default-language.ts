@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { match } from "@formatjs/intl-localematcher";
+import { isValidLanguageId, noMatch } from "./match-language";
 
 export interface DefaultLanguageOptions {
   /**
@@ -25,20 +26,6 @@ export interface DefaultLanguageOptions {
   /** The user's preferred languages. Defaults to `navigator.languages`. */
   requestedLanguages?: readonly string[];
 }
-
-const isValidLanguageId = (langId: string): boolean => {
-  try {
-    Intl.getCanonicalLocales(langId);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-// match() returns its default verbatim when nothing matches so a sentinel
-// lets us distinguish no-match from a real match of the default language.
-// Must be a valid tag or match throws.
-const noMatch = "und";
 
 /**
  * The initial language for a first run: BCP 47 best-fit matching of the URL
