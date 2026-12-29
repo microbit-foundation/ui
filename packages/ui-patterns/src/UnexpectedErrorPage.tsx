@@ -67,7 +67,7 @@ export const UnexpectedErrorPage = ({
           {...uiPatternsMessage("ui-patterns.support-request")}
           values={{
             link: (chunks: ReactNode) => (
-              <ExternalLink href={supportUrl} color="brand.600">
+              <ExternalLink href={supportUrl} color="fg.link">
                 {chunks}
               </ExternalLink>
             ),

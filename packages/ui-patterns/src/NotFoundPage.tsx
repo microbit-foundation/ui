@@ -25,7 +25,7 @@ export const NotFoundPage = ({ homeUrl, homeLinkText }: NotFoundPageProps) => (
       <FormattedMessage {...uiPatternsMessage("ui-patterns.not-found-title")} />
     }
   >
-    <Link href={homeUrl} color="brand.600">
+    <Link href={homeUrl} color="fg.link">
       {homeLinkText != null ? (
         <TextWrap key="custom">{homeLinkText}</TextWrap>
       ) : (

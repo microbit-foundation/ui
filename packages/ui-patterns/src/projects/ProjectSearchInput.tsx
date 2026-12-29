@@ -45,7 +45,7 @@ export const ProjectSearchInput = ({
   return (
     <InputGroup className={className}>
       <InputStartElement pointerEvents="none">
-        <Icon as={RiSearch2Line} css={{ color: "gray.800" }} />
+        <Icon as={RiSearch2Line} css={{ color: "fg.default" }} />
       </InputStartElement>
       <Input
         ref={ref}
@@ -61,9 +61,9 @@ export const ProjectSearchInput = ({
           ps: 10,
           pe: 10,
           fontSize: "lg",
-          _placeholder: { color: "gray.500" },
+          _placeholder: { color: "fg.placeholder" },
           borderRadius: "20px",
-          background: "white",
+          background: "fill.control",
         }}
       />
       {value && (
@@ -74,7 +74,7 @@ export const ProjectSearchInput = ({
               uiPatternsMessage("ui-patterns.clear-action"),
             )}
             onPress={handleClear}
-            css={{ fontSize: "2xl", color: "gray.500" }}
+            css={{ fontSize: "2xl", color: "fg.subtle" }}
           >
             <Icon as={RiCloseLine} />
           </IconButton>

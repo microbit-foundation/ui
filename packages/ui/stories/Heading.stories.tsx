@@ -55,16 +55,16 @@ export const Marketing: Story = {
 };
 
 /**
- * The page-title pair, in the `headingAccent` colour. Both carry their own font
+ * The page-title pair, in the `fg.accent` colour. Both carry their own font
  * size and hold it against whatever `size` is in play, at every width — a
  * call-site `fontSize` style prop still wins if you need a different one.
  */
 export const PageTitle: Story = {
   render: () => (
     <VStack alignItems="stretch" gap={3}>
-      <Heading variant="label">Label heading (headingAccent)</Heading>
+      <Heading variant="label">Label heading (fg.accent)</Heading>
       <Heading as="h2" variant="subtitle">
-        Subtitle heading (headingAccent)
+        Subtitle heading (fg.accent)
       </Heading>
       {/* The size prop no longer fights the variant, so this stays 4xl. */}
       <Heading size="4xl" variant="label">
