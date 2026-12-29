@@ -55,6 +55,7 @@ const ALLOWED = [
   { api: ".subscribe", in: "packages/ui/src/Toast.tsx" },
   { api: ".fallback", in: "packages/ui-patterns/src/ErrorBoundary.tsx" },
   { api: ".destroy", in: "swiper/" },
+  { api: ".use", in: "swiper/shared/swiper-core.mjs" },
   { api: ".toArray", in: "swiper/swiper-react.mjs" },
 ];
 
